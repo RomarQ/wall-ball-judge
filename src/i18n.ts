@@ -18,7 +18,7 @@ import { language, setLanguage, type LanguageChoice, type LanguageTag } from './
 type Chip = 'GPU' | 'CPU';
 
 const en = {
-  'title.home': 'Wall Ball Judge',
+  'title.home': 'Wall Ball Judge: rep counter for HYROX wall balls',
   'title.judge': 'Judge board | Wall Ball Judge',
   'title.settings': 'Settings | Wall Ball Judge',
 
@@ -30,7 +30,7 @@ const en = {
     'Your browser shows the app as a desktop site, so everything is small. In a browser tab on this site, untick Desktop site in the menu. Then open the app again.',
   'desktop.close': 'Hide',
 
-  'home.lede': 'Use your device to judge your wall balls.',
+  'home.lede': 'Use your device to judge your HYROX wall balls.',
   'home.demoTitle':
     'Two stations, seen from behind. On the left a man throws to the upper target, and on the right a woman throws to the lower target. A rep counts when the hips go below the knees and the ball then hits the athlete’s target. A squat above parallel, or a man’s throw that reaches only the lower target, is a no-rep.',
   'home.ruleDepth': 'Hips below the knees',
@@ -297,7 +297,7 @@ const en = {
 export type Texts = typeof en;
 
 const ptPT: Texts = {
-  'title.home': 'Wall Ball Judge',
+  'title.home': 'Wall Ball Judge: contador de repetições para wall balls HYROX',
   'title.judge': 'Painel do juiz | Wall Ball Judge',
   'title.settings': 'Definições | Wall Ball Judge',
 
@@ -309,7 +309,7 @@ const ptPT: Texts = {
     'O browser mostra a app como site para computador, por isso tudo fica pequeno. Num separador do browser com este site, desmarque «Site para computador» no menu. Depois abra a app de novo.',
   'desktop.close': 'Ocultar',
 
-  'home.lede': 'Use o seu dispositivo para avaliar os seus wall balls.',
+  'home.lede': 'Use o seu dispositivo para avaliar os seus wall balls HYROX.',
   'home.demoTitle':
     'Duas estações, vistas de trás. À esquerda, um homem lança para o alvo superior; à direita, uma mulher lança para o alvo inferior. Uma repetição conta quando a anca desce abaixo dos joelhos e depois a bola acerta no alvo do atleta. Um agachamento acima da paralela, ou um lançamento de um homem que só chega ao alvo inferior, é um no rep.',
   'home.ruleDepth': 'Anca abaixo dos joelhos',
