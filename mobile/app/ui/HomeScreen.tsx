@@ -1,8 +1,8 @@
 /**
  * The home screen, laid out as the PWA's home view: the title and the drawn demo with the rule, the controls that start
- * a set, the how-to video, where to stand the phone, whether this device runs the app, and the note that the video stays
- * on the device. On a phone on its side, the demo stands beside the words, the controls and the how-to video, and the
- * placing and the device side by side.
+ * a set, the how-to video, where to stand the phone, whether this device runs the app, the common questions, and the note
+ * that the video stays on the device. On a phone on its side, the demo stands beside the words, the controls and the
+ * how-to video, and the placing and the device side by side.
  */
 import React, { useEffect, useState } from 'react';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -24,12 +24,20 @@ import { ballModel } from '../detect';
 import { phoneCheck } from '../phone';
 import { Button, CONDENSED, page, Spec } from './controls';
 import { Demo } from './Demo';
-import { Film, Gear, GitHub, HuggingFace, Mail, Play } from './icons';
+import { Chevron, Film, Gear, GitHub, HuggingFace, Mail, Play } from './icons';
 import { Plan } from './Plan';
 import { COLOURS, REM, TAP } from './theme';
 
 const ANSWER = { good: 'home.yes', slow: 'home.maybe', bad: 'home.no' } as const;
 const WHY = { slow: 'home.readySlow', bad: 'home.readyBad' } as const;
+const FAQ = [
+  ['home.faqWhat', 'home.faqWhatAnswer'],
+  ['home.faqWhere', 'home.faqWhereAnswer'],
+  ['home.faqVideo', 'home.faqVideoAnswer'],
+  ['home.faqSave', 'home.faqSaveAnswer'],
+  ['home.faqOffline', 'home.faqOfflineAnswer'],
+  ['home.faqDevice', 'home.faqDeviceAnswer'],
+] as const;
 
 /** Opens an address in the phone's app for it. A phone with no such app opens nothing. */
 function open(url: string): void {
@@ -189,6 +197,13 @@ export function HomeScreen({
         </View>
       </View>
 
+      <View style={styles.section}>
+        <Text style={page.h2}>{t('home.faq')}</Text>
+        {FAQ.map(([question, answer], i) => (
+          <FaqItem key={question} question={t(question)} answer={t(answer)} first={i === 0} />
+        ))}
+      </View>
+
       <View style={styles.footer}>
         <Text style={styles.private}>{t('home.private')}</Text>
         <View style={styles.links}>
@@ -224,6 +239,22 @@ function Control({ label, onPress, children }: { label: string; onPress: () => v
         </>
       )}
     </Pressable>
+  );
+}
+
+/** A question of the FAQ, with its answer shown on a tap, as the PWA's `details` element. */
+function FaqItem({ question, answer, first }: { question: string; answer: string; first: boolean }) {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <View style={[styles.faqItem, first && styles.faqFirst]}>
+      <Pressable style={styles.question} onPress={() => setExpanded(!expanded)} accessibilityRole="button" accessibilityState={{ expanded }}>
+        <Text style={styles.questionText}>{question}</Text>
+        <View style={expanded && styles.chevronOpen}>
+          <Chevron size={1.25 * REM} colour={COLOURS.steel} />
+        </View>
+      </Pressable>
+      {expanded ? <Text style={styles.answer}>{answer}</Text> : null}
+    </View>
   );
 }
 
@@ -307,6 +338,12 @@ const styles = StyleSheet.create({
   notes: { gap: 0.35 * REM, marginTop: 0.75 * REM },
   note: { flexDirection: 'row', gap: 0.5 * REM },
   noteText: { flex: 1 },
+  faqItem: { borderBottomWidth: 1, borderBottomColor: COLOURS.rule },
+  faqFirst: { borderTopWidth: 1, borderTopColor: COLOURS.rule },
+  question: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: REM, minHeight: TAP, paddingVertical: 0.5 * REM },
+  questionText: { flex: 1, color: COLOURS.chalk, fontSize: REM, fontWeight: '600' },
+  chevronOpen: { transform: [{ rotate: '180deg' }] },
+  answer: { marginBottom: 0.75 * REM, color: COLOURS.steel, fontSize: REM, lineHeight: 1.45 * REM },
   footer: { marginTop: 2 * REM, paddingTop: REM, borderTopWidth: 1, borderTopColor: COLOURS.rule, gap: 0.4 * REM },
   private: { color: COLOURS.chalk, fontSize: REM, fontWeight: '600' },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: 0.5 * REM },

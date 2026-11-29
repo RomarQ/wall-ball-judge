@@ -507,6 +507,44 @@
   content: '•';
 }
 
+.faq details {
+  border-bottom: 1px solid var(--rule);
+}
+.faq details:first-of-type {
+  border-top: 1px solid var(--rule);
+}
+.faq summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: var(--tap);
+  padding: 0.5rem 0;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+.faq summary svg {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: var(--steel);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.faq details[open] summary svg {
+  transform: rotate(180deg);
+}
+.faq p {
+  margin: 0 0 0.75rem;
+  color: var(--steel);
+}
+
 .home footer {
   display: grid;
   justify-items: start;
@@ -614,6 +652,7 @@
   .how-to {
     grid-area: how-to;
   }
+  .faq,
   .home footer {
     grid-column: 1 / -1;
   }

@@ -98,6 +98,9 @@
       <symbol id="icon-close" viewBox="0 0 24 24">
         <path d="M6 6l12 12M18 6L6 18" />
       </symbol>
+      <symbol id="icon-chevron" viewBox="0 0 24 24">
+        <path d="M6 9l6 6 6-6" />
+      </symbol>
       <symbol id="icon-mail" viewBox="0 0 24 24">
         <rect x="3" y="5" width="18" height="14" rx="2.5" />
         <path d="M3.5 7.5 12 13l8.5-5.5" />
@@ -457,6 +460,72 @@
           <progress id="home-check-progress" value="0" hidden></progress>
           <p class="status" id="home-check-status" role="status"></p>
           <button class="link" id="home-recheck" hidden data-i18n="home.recheck">Check again</button>
+        </section>
+
+        <section class="faq" aria-labelledby="home-faq-title">
+          <h2 id="home-faq-title" data-i18n="home.faq">FAQ</h2>
+          <details>
+            <summary>
+              <span data-i18n="home.faqWhat">What does the app do?</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron" /></svg>
+            </summary>
+            <p data-i18n="home.faqWhatAnswer">
+              It judges your wall balls. A rep counts when the hips go below the knees and the ball then hits
+              the athlete&#8217;s target. The board counts the reps and the no-reps, and it times the set.
+            </p>
+          </details>
+          <details>
+            <summary>
+              <span data-i18n="home.faqWhere">Where do I position the device?</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron" /></svg>
+            </summary>
+            <p data-i18n="home.faqWhereAnswer">
+              Stand it at the athlete&#8217;s side or behind them, at hip height. The picture must show the
+              hips, the knees and the target. Do not put it near the wall or under the target.
+            </p>
+          </details>
+          <details>
+            <summary>
+              <span data-i18n="home.faqVideo">Does my video leave the device?</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron" /></svg>
+            </summary>
+            <p data-i18n="home.faqVideoAnswer">
+              No. The app judges the video on the device and sends it nowhere. A saved video also stays on the
+              device.
+            </p>
+          </details>
+          <details>
+            <summary>
+              <span data-i18n="home.faqSave">Can I save the videos of my sets?</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron" /></svg>
+            </summary>
+            <p data-i18n="home.faqSaveAnswer">
+              Yes. The Android app saves the video of each live set in the phone&#8217;s Movies folder. In the
+              web app, tap &#8220;Save the last video&#8221; on the board after the camera stops. You can turn
+              this off in Settings.
+            </p>
+          </details>
+          <details>
+            <summary>
+              <span data-i18n="home.faqOffline">Does it work offline at the gym?</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron" /></svg>
+            </summary>
+            <p data-i18n="home.faqOfflineAnswer">
+              Yes, once the models are on the device. The Android app comes with them. The web app downloads
+              them by itself when you open it, and its &#8220;Ready for offline use&#8221; row then reads
+              &#8220;Yes&#8221;. After that, the app opens and judges with no network.
+            </p>
+          </details>
+          <details>
+            <summary>
+              <span data-i18n="home.faqDevice">Can my device run it?</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-chevron" /></svg>
+            </summary>
+            <p data-i18n="home.faqDeviceAnswer">
+              The app checks this for you. The &#8220;Can this device run the app?&#8221; row just above reads
+              &#8220;Yes&#8221;, &#8220;Maybe&#8221; or &#8220;No&#8221;.
+            </p>
+          </details>
         </section>
 
         <footer>

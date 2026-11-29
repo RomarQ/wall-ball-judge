@@ -63,6 +63,25 @@ const en = {
   'home.noteSide': 'Stand it at the athlete’s side or behind them, at hip height.',
   'home.notePicture': 'The picture must show the hips, the knees and the target.',
   'home.noteClose': 'Do not put it near the wall or under the target.',
+  'home.faq': 'FAQ',
+  'home.faqWhat': 'What does the app do?',
+  'home.faqWhatAnswer':
+    'It judges your wall balls. A rep counts when the hips go below the knees and the ball then hits the athlete’s target. The board counts the reps and the no-reps, and it times the set.',
+  'home.faqWhere': 'Where do I position the device?',
+  'home.faqWhereAnswer':
+    'Stand it at the athlete’s side or behind them, at hip height. The picture must show the hips, the knees and the target. Do not put it near the wall or under the target.',
+  'home.faqVideo': 'Does my video leave the device?',
+  'home.faqVideoAnswer':
+    'No. The app judges the video on the device and sends it nowhere. A saved video also stays on the device.',
+  'home.faqSave': 'Can I save the videos of my sets?',
+  'home.faqSaveAnswer':
+    'Yes. The Android app saves the video of each live set in the phone’s Movies folder. In the web app, tap “Save the last video” on the board after the camera stops. You can turn this off in Settings.',
+  'home.faqOffline': 'Does it work offline at the gym?',
+  'home.faqOfflineAnswer':
+    'Yes, once the models are on the device. The Android app comes with them. The web app downloads them by itself when you open it, and its “Ready for offline use” row then reads “Yes”. After that, the app opens and judges with no network.',
+  'home.faqDevice': 'Can my device run it?',
+  'home.faqDeviceAnswer':
+    'The app checks this for you. The “Can this device run the app?” row just above reads “Yes”, “Maybe” or “No”.',
   'home.howTo': 'How to use it',
   'home.howToClose': 'Close the video',
   'home.private': 'Your video stays on your device.',
@@ -306,10 +325,10 @@ const ptPT: Texts = {
   'nav.settings': 'Definições',
 
   'desktop.hint':
-    'O browser mostra a app como site para computador, por isso tudo fica pequeno. Num separador do browser com este site, desmarque «Site para computador» no menu. Depois abra a app de novo.',
+    'O browser mostra a app como site para computador, por isso tudo fica pequeno. Num separador do browser com este site, desmarca «Site para computador» no menu. Depois abre a app de novo.',
   'desktop.close': 'Ocultar',
 
-  'home.lede': 'Use o seu dispositivo para avaliar os seus wall balls.',
+  'home.lede': 'Usa o teu dispositivo para avaliar os teus wall balls.',
   'home.demoTitle':
     'Duas estações, vistas de trás. À esquerda, um homem lança para o alvo superior; à direita, uma mulher lança para o alvo inferior. Uma repetição conta quando a anca desce abaixo dos joelhos e depois a bola acerta no alvo do atleta. Um agachamento acima da paralela, ou um lançamento de um homem que só chega ao alvo inferior, é um no rep.',
   'home.ruleDepth': 'Anca abaixo dos joelhos',
@@ -326,8 +345,8 @@ const ptPT: Texts = {
   'home.lastSet': 'Última série',
   'home.offline': 'Pronta a usar sem internet',
   'home.installed': 'Instalada',
-  'home.installApp': 'Instalar a app da Web',
-  'home.openInstalled': 'Abra a app da Web pelo seu ícone.',
+  'home.installApp': 'Instalar a web app',
+  'home.openInstalled': 'Abre a web app pelo ícone.',
   'home.check': 'Testar este dispositivo',
   'home.checkSize': 'Opcional. Testa a velocidade deste dispositivo.',
   'home.recheck': 'Testar de novo',
@@ -339,12 +358,31 @@ const ptPT: Texts = {
   'home.planSide': 'ao lado',
   'home.planBehind': 'atrás',
   'home.planClose': 'demasiado perto',
-  'home.noteSide': 'Ponha-o ao lado ou atrás do atleta, à altura da anca.',
+  'home.noteSide': 'Coloca-o ao lado ou atrás do atleta, à altura da anca.',
   'home.notePicture': 'A imagem tem de mostrar a anca, os joelhos e o alvo.',
-  'home.noteClose': 'Não o ponha perto da parede ou por baixo do alvo.',
+  'home.noteClose': 'Não o coloques perto da parede nem por baixo do alvo.',
+  'home.faq': 'Perguntas frequentes',
+  'home.faqWhat': 'Qual é o propósito da app?',
+  'home.faqWhatAnswer':
+    'Avalia as tuas séries de wall balls. Uma repetição conta quando a anca desce abaixo dos joelhos e, a seguir, a bola acerta no alvo do atleta. O painel conta as repetições e os no reps, e cronometra a série.',
+  'home.faqWhere': 'Onde devo posicionar o dispositivo?',
+  'home.faqWhereAnswer':
+    'Ao lado ou atrás do atleta, à altura da anca. A imagem tem de mostrar a anca, os joelhos e o alvo. Não o coloques perto da parede nem por baixo do alvo.',
+  'home.faqVideo': 'O meu vídeo sai do dispositivo?',
+  'home.faqVideoAnswer':
+    'Não. A app analisa o vídeo no próprio dispositivo e não o envia para lado nenhum. Os vídeos que guardares também ficam no dispositivo.',
+  'home.faqSave': 'É possível guardar os vídeos das séries?',
+  'home.faqSaveAnswer':
+    'Sim. A app Android guarda o vídeo de cada série ao vivo na pasta Movies do telemóvel. Na web app, toca em «Guardar o último vídeo» no painel depois de a câmara parar. Podes desligar esta opção nas Definições.',
+  'home.faqOffline': 'Funciona sem internet?',
+  'home.faqOfflineAnswer':
+    'Sim, desde que os modelos já estejam no dispositivo. A app Android já os inclui. A web app descarrega-os automaticamente quando a abres, e a linha «Pronta a usar sem internet» passa a indicar «Sim». A partir daí, a app abre e avalia sem rede.',
+  'home.faqDevice': 'O meu dispositivo consegue correr a app?',
+  'home.faqDeviceAnswer':
+    'A própria app verifica isso. A linha «Este dispositivo consegue correr a app?», logo acima, indica «Sim», «Talvez» ou «Não».',
   'home.howTo': 'Como usar',
   'home.howToClose': 'Fechar o vídeo',
-  'home.private': 'O vídeo fica no seu dispositivo.',
+  'home.private': 'O vídeo fica no teu dispositivo.',
   'home.contact': 'Contacto',
   'home.github': 'GitHub',
   'home.huggingFace': 'Hugging Face',
@@ -362,26 +400,26 @@ const ptPT: Texts = {
     `${String(n).replace('.', ',')} ${n === 1 ? 'imagem' : 'imagens'} por segundo`,
   'home.poseModel': (small: boolean, chip: Chip) =>
     `modelo de pose ${small ? 'pequeno' : 'completo'} ${chip === 'GPU' ? 'na GPU' : 'no CPU'}`,
-  'home.installIos':
-    'Para instalar a app da Web, toque em Partilhar e depois em Adicionar ao ecrã principal.',
+  'home.installIos': 'Para instalar a web app, toca em Partilhar e depois em Adicionar ao ecrã principal.',
   'home.installAndroid':
-    'Para instalar a app da Web, abra o menu do browser com os três pontos. Depois toque em Instalar e criar atalho e em Instalar.',
-  'home.installOther': 'Para instalar a app da Web, selecione Instalar na barra de endereço.',
+    'Para instalar a web app, abre o menu do browser com os três pontos. Depois toca em Instalar e criar atalho e em Instalar.',
+  'home.installOther': 'Para instalar a web app, seleciona Instalar na barra de endereço.',
   'home.install': 'Instalar',
   'home.mayClear': 'O browser pode apagar os modelos quando o dispositivo precisar de espaço.',
   'home.mayClearInstall':
-    'O browser pode apagar os modelos quando o dispositivo precisar de espaço. Instale a app da Web para os manter.',
+    'O browser pode apagar os modelos quando o dispositivo precisar de espaço. Instala a web app para os manter.',
   'home.step': (step: number, of: number, name: string) => `Passo ${step} de ${of}: ${name}`,
   'home.storing': 'A guardar os ficheiros no dispositivo',
-  'home.notKept': 'O dispositivo não guardou os ficheiros. Confirme que tem espaço livre e teste de novo.',
+  'home.notKept':
+    'O dispositivo não guardou os ficheiros. Confirma que o dispositivo tem espaço livre e testa de novo.',
   'home.stopped': (why: string) =>
-    `O teste parou (${why}). Confirme que o dispositivo tem internet e teste de novo.`,
+    `O teste parou (${why}). Confirma que o dispositivo tem internet e testa de novo.`,
   'check.pose': 'o modelo de pose',
   'check.ball': 'o detetor da bola',
   'check.target': 'o detetor do alvo',
   'check.speed': 'um teste de velocidade de cada modelo na GPU e no CPU',
-  'camera.notHttps': 'Esta página não usa HTTPS, por isso o browser bloqueia a câmara. Pode rever um vídeo.',
-  'camera.none': 'Este browser não dá à app nenhuma câmara. Pode rever um vídeo.',
+  'camera.notHttps': 'Esta página não usa HTTPS, por isso o browser bloqueia a câmara. Podes rever um vídeo.',
+  'camera.none': 'Este browser não dá à app nenhuma câmara. Podes rever um vídeo.',
 
   'board.label': 'Painel do juiz',
   'board.linking': 'A ligar…',
@@ -389,19 +427,19 @@ const ptPT: Texts = {
   'board.playRecording': 'Rever um vídeo',
   'board.saveVideo': 'Guardar o último vídeo',
   'board.stop': 'Parar',
-  'board.details': 'Toque para ver os detalhes',
+  'board.details': 'Toca para ver os detalhes',
   'board.refind': 'Procurar o alvo de novo',
   'board.flip': 'Trocar de câmara',
   'board.go': 'Começar a série',
   'board.find': 'Procurar o alvo',
-  'board.targetFaultTitle': 'No reps de alvo. Toque para adicionar um manualmente.',
-  'board.moveFaultTitle': 'No reps de agachamento. Toque para adicionar um manualmente.',
+  'board.targetFaultTitle': 'No reps de alvo. Toca para adicionar um manualmente.',
+  'board.moveFaultTitle': 'No reps de agachamento. Toca para adicionar um manualmente.',
   'board.target': 'Alvo',
   'board.squat': 'Agachamento',
   'board.noReps': 'No reps',
   'board.reps': 'Repetições',
   'board.requiredTitle':
-    'O alvo destacado é o que este atleta tem de atingir. Toque numa placa quando a bola lhe acertar.',
+    'O alvo destacado é o que este atleta tem de atingir. Toca numa placa quando a bola lhe acertar.',
   'board.upper': 'Superior',
   'board.lower': 'Inferior',
   'board.hitUpper': 'A bola acertou no alvo superior',
@@ -410,7 +448,7 @@ const ptPT: Texts = {
   'board.time': 'Tempo',
   'board.reset': 'Repor',
   'board.nothingToReset': 'Nada para repor',
-  'board.tapToClear': 'Toque de novo para repor',
+  'board.tapToClear': 'Toca de novo para repor',
   'board.pace': (secondsPerRep: string, target: number, at: string | null) =>
     at ? `${secondsPerRep} s por repetição · ${target} em ${at}` : `${secondsPerRep} s por repetição`,
   'board.chip': (model: 'ball' | 'finder' | 'pose', chip: string) =>
@@ -427,23 +465,23 @@ const ptPT: Texts = {
     ` · procurado ${chip === 'GPU' ? 'na GPU' : chip === 'CPU' ? 'no CPU' : `em ${chip}`} em ${seconds} s`,
   'board.placed': 'alvo encontrado e colocado',
   'board.placedBanner': 'Alvo colocado',
-  'board.oneCandidate': 'um alvo possível, toque nele para o colocar',
-  'board.oneCandidateBanner': 'Toque no alvo para o colocar',
-  'board.candidates': (n: number) => `${n} alvos possíveis, toque no certo`,
-  'board.candidatesBanner': (n: number) => `${n} alvos possíveis: toque num`,
+  'board.oneCandidate': 'um alvo possível, toca nele para o colocar',
+  'board.oneCandidateBanner': 'Toca no alvo para o colocar',
+  'board.candidates': (n: number) => `${n} alvos possíveis, toca no certo`,
+  'board.candidatesBanner': (n: number) => `${n} alvos possíveis: toca num`,
   'board.atSquat': (n: number) =>
     n === 1
-      ? 'um alvo possível, colocado quando o atleta agachar por baixo dele, ou toque nele'
-      : `${n} alvos possíveis, o primeiro agachamento do atleta escolhe o seu, ou toque num`,
-  'board.atSquatBanner': 'Agache-se por baixo do seu alvo',
-  'board.picked': 'alvo colocado por cima do atleta, arraste-o para ajustar',
+      ? 'um alvo possível, colocado quando o atleta agachar por baixo dele, ou toca nele'
+      : `${n} alvos possíveis, o primeiro agachamento do atleta escolhe o seu, ou toca num`,
+  'board.atSquatBanner': 'Agacha-te por baixo do teu alvo',
+  'board.picked': 'alvo colocado por cima do atleta, arrasta-o para ajustar',
   'board.noTarget': (best: string | null) =>
-    `nenhum alvo encontrado${best ? ` (melhor palpite ${best})` : ''}, toque nele no ecrã`,
-  'board.noTargetBanner': 'Nenhum alvo encontrado: toque nele',
+    `nenhum alvo encontrado${best ? ` (melhor palpite ${best})` : ''}, toca nele no ecrã`,
+  'board.noTargetBanner': 'Nenhum alvo encontrado: toca nele',
   'board.finderUnavailable': (why: string) => `localizador do alvo indisponível: ${why}`,
   'board.finderUnavailableBanner': 'Localizador do alvo indisponível',
-  'board.placedByTap': 'alvo colocado onde tocou, arraste-o para ajustar',
-  'board.placedPick': 'alvo colocado, arraste-o para ajustar',
+  'board.placedByTap': 'alvo colocado onde tocaste, arrasta-o para ajustar',
+  'board.placedPick': 'alvo colocado, arrasta-o para ajustar',
   'board.untargeted': 'nenhum alvo colocado, a avaliar só a profundidade',
   'board.untargetedBanner': 'Sem alvo: a avaliar só a profundidade',
   'board.failed': (recording: boolean, why: string) => `${recording ? 'o vídeo' : 'a câmara'} falhou: ${why}`,
@@ -464,18 +502,18 @@ const ptPT: Texts = {
   'session.hidden': 'Anca ou joelho escondido',
   'session.tooFar': 'Atleta demasiado longe',
   'camera.refused':
-    'O browser bloqueia a câmara neste site. Permita a câmara nas definições do site no browser e recarregue a página.',
+    'O browser bloqueia a câmara neste site. Permite a câmara nas definições do site no browser e recarrega a página.',
   'camera.notFound': 'Nenhuma câmara encontrada neste dispositivo.',
-  'camera.inUse': 'Outra app está a usar a câmara. Feche essa app e tente de novo.',
+  'camera.inUse': 'Outra app está a usar a câmara. Fecha essa app e tenta de novo.',
   'camera.overconstrained': 'Nenhuma câmara corresponde às definições pedidas.',
-  'camera.blocked': 'O browser bloqueou a câmara. Sirva esta página por HTTPS.',
-  'camera.aborted': 'A câmara não arrancou. Tente de novo.',
+  'camera.blocked': 'O browser bloqueou a câmara. Serve esta página por HTTPS.',
+  'camera.aborted': 'A câmara não arrancou. Tenta de novo.',
   'camera.insecure':
-    'Esta página não é um contexto seguro, por isso os telemóveis bloqueiam a câmara. Abra-a por https:// ou em localhost. Um endereço http:// simples na rede local não funciona.',
+    'Esta página não é um contexto seguro, por isso os telemóveis bloqueiam a câmara. Abre-a por https:// ou em localhost. Um endereço http:// simples na rede local não funciona.',
   'camera.noApi':
-    'O getUserMedia não está disponível neste browser. Num telemóvel, isto quase sempre quer dizer que a página foi aberta por http:// simples. Sirva-a por https://.',
+    'O getUserMedia não está disponível neste browser. Num telemóvel, isto quase sempre quer dizer que a página foi aberta por http:// simples. Serve-a por https://.',
   'pose.runtime': (src: string) =>
-    `o motor do modelo de pose não carregou de ${src}. Confirme que este dispositivo chega ao servidor e tente de novo.`,
+    `o motor do modelo de pose não carregou de ${src}. Confirma que este dispositivo chega ao servidor e tenta de novo.`,
   'pose.server': 'o servidor',
 
   'overlay.target': 'Alvo',
@@ -504,16 +542,16 @@ const ptPT: Texts = {
   'pair.displayLinked': 'Marcador ligado',
   'pair.title': 'Mostrar a contagem noutro telemóvel',
   'pair.searching': 'À procura de marcadores…',
-  'pair.none': 'Nenhum marcador encontrado. Faça do outro telemóvel o marcador e mantenha-o perto deste.',
+  'pair.none': 'Nenhum marcador encontrado. Faz do outro telemóvel o marcador e mantém-no perto deste.',
   'pair.again': 'Procurar de novo',
   'pair.unlink': 'Desligar',
   'pair.close': 'Fechar',
   'pair.silent': 'Com um marcador ligado, este telemóvel fica em silêncio.',
   'pair.waiting':
-    'À espera de um juiz. No telemóvel do juiz, abra as Definições e toque em Procurar marcador.',
+    'À espera de um juiz. No telemóvel do juiz, abre as Definições e toca em Procurar marcador.',
   'pair.judgeLinked': 'Juiz ligado',
-  'pair.bluetoothOff': 'Ligue o Bluetooth.',
-  'pair.notAllowed': 'Nas definições do telemóvel, dê a esta app a permissão Dispositivos próximos.',
+  'pair.bluetoothOff': 'Liga o Bluetooth.',
+  'pair.notAllowed': 'Nas definições do telemóvel, dá a esta app a permissão Dispositivos próximos.',
   'pair.cannotAdvertise': 'Este telemóvel não pode ser o marcador: não consegue anunciar-se por Bluetooth.',
   'pair.leave': 'Sair do marcador',
 
@@ -526,8 +564,8 @@ const ptPT: Texts = {
   'sets.replay': 'Rever',
   'sets.open': 'Vídeo',
   'sets.delete': 'Apagar',
-  'sets.confirm': 'Toque de novo para apagar',
-  'sets.confirmVideo': 'Toque de novo para a apagar com o vídeo',
+  'sets.confirm': 'Toca de novo para apagar',
+  'sets.confirmVideo': 'Toca de novo para a apagar com o vídeo',
   'sets.unreadable': 'A app não consegue ler a lista de séries, por isso não lhe adiciona novas séries.',
 
   'settings.saveSets': 'Guardar as séries',
@@ -543,7 +581,7 @@ const ptPT: Texts = {
   'settings.deviceLanguage': (name: string) => `Idioma do dispositivo (${name})`,
   'settings.say': 'Dizer doze',
   'settings.voiceNote':
-    'A voz do dispositivo diz a contagem. Para adicionar uma voz em falta no Android, abra Definições, Sistema, Idiomas, Saída de texto para voz e instale os dados de voz.',
+    'A voz do dispositivo diz a contagem. Para adicionar uma voz em falta no Android, abre Definições, Sistema, Idiomas, Saída de texto para voz e instala os dados de voz.',
   'settings.cannotSpeak': 'Este browser não consegue falar.',
   'settings.noVoice': 'Ainda não há nenhuma voz instalada para este idioma.',
   'settings.voice': (name: string, lang: string, otherRegion: boolean, others: number) =>
@@ -565,13 +603,13 @@ const ptPT: Texts = {
     `O endereço da página define ${revision}, por isso esta escolha não tem efeito.`,
   'settings.modelsShipped': 'Vêm com a app. Uma mudança aplica-se no próximo arranque do painel.',
   'settings.modelsHub':
-    'São transferidos do Hugging Face, por isso o primeiro arranque precisa de internet. Para usar sem internet, toque em Testar este dispositivo na página inicial.',
+    'São transferidos do Hugging Face, por isso o primeiro arranque precisa de internet. Para usar sem internet, toca em Testar este dispositivo na página inicial.',
   'settings.confidence': 'Confiança da pose',
   'settings.confidenceHint':
-    'Quão segura a app tem de estar de que vê um atleta. Suba-a se o painel contar repetições que ninguém fez. Baixe-a se o painel perder o atleta.',
+    'Quão segura a app tem de estar de que vê um atleta. Sobe-a se o painel contar repetições que ninguém fez. Baixa-a se o painel perder o atleta.',
   'settings.video': 'Vídeo',
   'settings.keepVideo': 'Guardar o vídeo da câmara',
-  'settings.keepVideoHint': 'Quando a câmara para, pode guardar o vídeo da série.',
+  'settings.keepVideoHint': 'Quando a câmara para, podes guardar o vídeo da série.',
   'settings.cannotRecord': 'Este browser não consegue gravar vídeo.',
   'settings.about': 'Sobre',
   'settings.version': 'Versão da app',

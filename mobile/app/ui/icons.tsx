@@ -74,6 +74,14 @@ export function Flip(props: IconProps) {
   );
 }
 
+export function Chevron(props: IconProps) {
+  return (
+    <Stroked {...props}>
+      <Path d="M6 9l6 6 6-6" />
+    </Stroked>
+  );
+}
+
 /** The board's start button's triangle. */
 export function Play({ size = 20, colour = COLOURS.chalk }: IconProps) {
   return (
