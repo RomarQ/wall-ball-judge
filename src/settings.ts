@@ -101,9 +101,9 @@ export function setRecordVideo(on: boolean): void {
 
 const BALL_CHECK_KEY = 'ballCheck';
 
-/** Whether the board checks the ball reaches the target. On unless turned off; off, depth alone counts. */
+/** Whether the board checks the ball reaches the target. Off unless turned on; off, depth alone counts. */
 export function ballCheckOn(): boolean {
-  return localStorage.getItem(BALL_CHECK_KEY) !== 'off';
+  return localStorage.getItem(BALL_CHECK_KEY) === 'on';
 }
 
 export function setBallCheckOn(on: boolean): void {

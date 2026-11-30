@@ -15,7 +15,7 @@ import { $, setText } from './dom';
 import { decimal, onLanguage, t } from './i18n';
 import { downloadUrl, videoName } from './record';
 import { Session, frameLine, type FrameTick } from './session';
-import { recordVideo } from './settings';
+import { recordVideo, setBallCheckOn } from './settings';
 import { bindTargetDrag, pointOnFrame } from './target-drag';
 import { saveLastSet, SetTrace } from './trace';
 import { Tally, TALLY_KEY, type TallyChange } from './tally';
@@ -213,7 +213,10 @@ function showCamera(on: boolean): void {
   // counting waits. Once armed the finder shrinks to a button beside the
   // status line, because a camera knocked mid-set still has to be put right.
   $('setup').hidden = !on || session.armed;
-  $('refind').hidden = !on || !session.armed;
+  // Without the ball check there is no target to find, and the set-up is the start button alone.
+  $('find').hidden = !session.ballCheck;
+  $('refind').hidden = !on || !session.armed || !session.ballCheck;
+  $<HTMLInputElement>('board-ball-check').checked = session.ballCheck;
   fitPicture();
   if (!on) $('cam-status').textContent = '';
 }
@@ -274,8 +277,10 @@ function notice(text: string, banner: string, tone: 'ok' | 'warn' | 'plain' = 'p
 /** Looks for the plate; places it, or leaves numbered boxes for a tap. */
 async function findTarget(): Promise<void> {
   notice(t('board.looking'), t('board.lookingBanner'), 'plain', 30000);
-  // Locked while it looks, so a tap during the search cannot add a plate.
+  // Locked while it looks, so a tap during the search cannot add a plate, and the ball check stays as it searched.
   session.targetLocked = true;
+  const ballSwitch = $<HTMLInputElement>('board-ball-check');
+  ballSwitch.disabled = true;
   const started = performance.now();
   try {
     const outcome = await session.findTargets();
@@ -305,7 +310,25 @@ async function findTarget(): Promise<void> {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     notice(t('board.finderUnavailable')(message), t('board.finderUnavailableBanner'), 'warn', 8000);
+  } finally {
+    ballSwitch.disabled = false;
   }
+}
+
+/** Turns the ball check on or off from the board, for this set-up and the sets after it, and finds the target it needs. */
+async function turnBallCheck(on: boolean): Promise<void> {
+  setBallCheckOn(on);
+  const ballSwitch = $<HTMLInputElement>('board-ball-check');
+  const go = $<HTMLButtonElement>('go');
+  // Locked while the ball detector loads: a set started now would judge without the check it asked for.
+  ballSwitch.disabled = go.disabled = true;
+  try {
+    await session.setBallCheck(on);
+  } finally {
+    ballSwitch.disabled = go.disabled = false;
+  }
+  showCamera(true);
+  if (session.ballCheck) await findTarget();
 }
 
 /**
@@ -377,7 +400,7 @@ async function start(open: () => Promise<void>, source: 'camera' | 'file'): Prom
     showCamera(true);
     // Search before offering the view. Until something is found there is
     // nothing to tap, and a tap would add a plate wherever it landed.
-    await findTarget();
+    if (session.ballCheck) await findTarget();
   } catch (err) {
     const failure = t('board.failed')(source === 'file', err instanceof Error ? err.message : String(err));
     endTrace();
@@ -451,6 +474,8 @@ function bind(): void {
     if (file) void playFile(file);
   });
   $('find').addEventListener('click', () => void findTarget());
+  const ballSwitch = $<HTMLInputElement>('board-ball-check');
+  ballSwitch.addEventListener('change', () => void turnBallCheck(ballSwitch.checked));
   $('refind').addEventListener('click', () => void findTarget());
   $('cam-status').addEventListener('click', () => {
     statusDetails = !statusDetails;

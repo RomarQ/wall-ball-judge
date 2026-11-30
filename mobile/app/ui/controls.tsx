@@ -87,15 +87,26 @@ export function IconButton({ label, onPress, small = false, children }: { label:
   );
 }
 
-/** The PWA's switch: on or off, chalk when on. */
-export function Switch({ on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string }) {
+/** The PWA's switch: on or off, chalk when on, faded while `disabled`. */
+export function Switch({
+  on,
+  onChange,
+  label,
+  disabled = false,
+}: {
+  on: boolean;
+  onChange: (on: boolean) => void;
+  label: string;
+  disabled?: boolean;
+}) {
   return (
     <Pressable
       onPress={() => onChange(!on)}
+      disabled={disabled}
       accessibilityRole="switch"
       accessibilityLabel={label}
-      accessibilityState={{ checked: on }}
-      style={[styles.switch, on && styles.switchOn]}
+      accessibilityState={{ checked: on, disabled }}
+      style={[styles.switch, on && styles.switchOn, disabled && styles.switchDisabled]}
     >
       <View style={[styles.knob, on && styles.knobOn]} />
     </Pressable>
@@ -186,6 +197,7 @@ const styles = StyleSheet.create({
   iconButtonSmall: { width: 44, height: 44 },
   switch: { width: 3.1 * REM, height: 1.85 * REM, borderRadius: 999, backgroundColor: COLOURS.rule, padding: 0.2 * REM },
   switchOn: { backgroundColor: COLOURS.chalk },
+  switchDisabled: { opacity: 0.4 },
   knob: { width: 1.45 * REM, height: 1.45 * REM, borderRadius: 999, backgroundColor: COLOURS.steel },
   knobOn: { backgroundColor: COLOURS.black, transform: [{ translateX: 1.25 * REM }] },
 });

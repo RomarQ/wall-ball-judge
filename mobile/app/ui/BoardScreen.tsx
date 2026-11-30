@@ -24,15 +24,15 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { ClipView, wallballVision, type PoseFrame } from 'wallball-vision';
 import { PipelineBoard } from '../board';
 import type { TrainedFile } from '../detect';
-import { ballCheckOn, clockText, decimal, FINDER, FINGERTIP_PT, grabPlate, type NoticeTone, LIT_MS, paceOf, STATION_REPS, t, Tally, type LitPart, type PlateGrab, type Rect, type Target } from '../core';
+import { ballCheckOn, setBallCheckOn, clockText, decimal, FINDER, FINGERTIP_PT, grabPlate, type NoticeTone, LIT_MS, paceOf, STATION_REPS, t, Tally, type LitPart, type PlateGrab, type Rect, type Target } from '../core';
 import type { DisplaySender } from '../pair';
 import { judgeOptions, judgeRecording } from '../run';
 import { saveSetsOn, SetKeeper } from '../sets';
 import { tallySounds } from '../sound';
 import { cameraVideo, VIDEO_BIT_RATE, VIDEO_SIZE } from '../video';
-import { searchCamera, searchRecording } from '../search';
+import { firstFrame, searchCamera, searchRecording } from '../search';
 import { fitFrame, fromView, type Fit } from './fit';
-import { Bar, Button, CONDENSED, IconButton } from './controls';
+import { Bar, Button, CONDENSED, IconButton, Switch } from './controls';
 import { Aim, CameraIcon, Film, Flip, Gear, Plate, Play, SquatFault, StopSquare, TargetFault } from './icons';
 import { Overlay, type Notice } from './Overlay';
 import { COLOURS, REM, TAP } from './theme';
@@ -134,9 +134,12 @@ export function BoardScreen({
   const tally = useMemo(() => (source.kind === 'recording' ? new Tally(tallySounds) : liveTally), [source.kind, liveTally]);
   // The board tells of its pick through this, as the notice that shows it comes after the board.
   const onPicked = useRef(() => {});
+  // The board's switch sets it for this set-up and the sets after it. A change makes a fresh board, whose camera
+  // pipeline opens with the ball model or without it, as a start with that setting would.
+  const [ballCheck, setBallCheck] = useState(ballCheckOn);
   const board = useMemo(
-    () => new PipelineBoard(ballCheckOn() && ballUnit !== 'off', tally, ballModel, () => onPicked.current()),
-    [ballUnit, ballModel, tally],
+    () => new PipelineBoard(ballCheck && ballUnit !== 'off', tally, ballModel, () => onPicked.current()),
+    [ballCheck, ballUnit, ballModel, tally],
   );
   const [phase, setPhase] = useState<Phase>('searching');
   const [, setTick] = useState(0);
@@ -207,15 +210,26 @@ export function BoardScreen({
     redraw();
   }, [board, redraw, notice, source]);
 
-  // A recording is searched at once; the camera once the pose has had its first frames.
+  // A recording is searched at once; the camera once the pose has had its first frames. Without the ball check there
+  // is no target to find, and a recording shows its first frame instead.
   useEffect(() => {
+    if (!board.ballCheck) {
+      setPhase('choosing');
+      if (source.kind === 'recording')
+        void firstFrame(source.uri).then((frame) => {
+          board.width = frame.width;
+          board.height = frame.height;
+          setImage(frame.image);
+        });
+      return undefined;
+    }
     if (source.kind === 'recording') {
       void find();
       return undefined;
     }
     const timer = setTimeout(() => void find(), FIRST_SEARCH_MS);
     return () => clearTimeout(timer);
-  }, [find, source.kind]);
+  }, [board, find, source]);
 
   useEffect(
     () => () => {
@@ -480,8 +494,7 @@ export function BoardScreen({
   const running = live || (playing && phase === 'counting');
   const status = failure ?? said?.line ?? (running ? `${fps} fps` : '');
   const chips = [
-    ...(board.ballCheck ? [t('board.chip')('ball', ballUnit)] : []),
-    t('board.chip')('finder', FINDER_UNIT),
+    ...(board.ballCheck ? [t('board.chip')('ball', ballUnit), t('board.chip')('finder', FINDER_UNIT)] : []),
     t('board.chip')('pose', 'CPU'),
     ...(sender.state === 'none' ? [] : [sender.state === 'linked' ? t('pair.displayLinked') : t('board.linking')]),
   ].join(' · ');
@@ -545,9 +558,23 @@ export function BoardScreen({
           ) : null}
 
           {phase === 'choosing' || phase === 'searching' ? (
-            <View style={styles.setup}>
-              <Button label={t('board.go')} onPress={go} primary tall icon={<Play colour={COLOURS.onChalk} />} />
-              <Button label={t('board.find')} onPress={() => void find()} tall icon={<Aim />} />
+            <View style={styles.setupArea}>
+              <View style={styles.setup}>
+                <Button label={t('board.go')} onPress={go} primary tall icon={<Play colour={COLOURS.onChalk} />} />
+                {board.ballCheck ? <Button label={t('board.find')} onPress={() => void find()} tall icon={<Aim />} /> : null}
+              </View>
+              <View style={styles.switchRow}>
+                <Text style={styles.switchLabel}>{t('settings.ballCheck')}</Text>
+                <Switch
+                  label={t('settings.ballCheck')}
+                  on={board.ballCheck}
+                  disabled={phase === 'searching'}
+                  onChange={(on) => {
+                    setBallCheckOn(on);
+                    setBallCheck(on);
+                  }}
+                />
+              </View>
             </View>
           ) : null}
         </View>
@@ -846,7 +873,10 @@ const styles = StyleSheet.create({
   startingText: { color: COLOURS.chalk, fontSize: 1.05 * REM, fontWeight: '600', textAlign: 'center' },
   camBar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TAP },
   camStatus: { flex: 1, color: COLOURS.steel, fontSize: 15, lineHeight: 19, textAlign: 'center' },
+  setupArea: { gap: 8 },
   setup: { flexDirection: 'row', gap: 8 },
+  switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: REM, minHeight: 3 * REM },
+  switchLabel: { flex: 1, color: COLOURS.chalk, fontSize: REM },
   scoreboard: { gap: 4, paddingTop: 8, paddingHorizontal: 12, paddingBottom: 6, backgroundColor: COLOURS.graphite, borderRadius: CORNER },
   // The faults take the room their words need, and the count the rest; the count's label sits on the squat's baseline.
   board: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },

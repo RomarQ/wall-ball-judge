@@ -152,6 +152,10 @@
   min-height: 3.5rem;
   padding: 0 0.75rem;
 }
+.setup .switch,
+.setup:has(#find[hidden]) #go {
+  grid-column: 1 / -1;
+}
 
 /* The scoreboard: what a judge reads from across the station. */
 .scoreboard {

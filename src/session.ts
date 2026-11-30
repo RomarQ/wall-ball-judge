@@ -255,6 +255,21 @@ export class Session {
   }
 
   /**
+   * Turns the ball check on or off while the set is set up, and leaves the board as a start with that setting
+   * leaves it: no target, no plates offered, and the next search the set-up's first. Turned on, it loads the ball
+   * detector; one that fails to load leaves the check off.
+   */
+  async setBallCheck(on: boolean): Promise<void> {
+    this.ballCheck = on;
+    this.board.clearCandidates();
+    this.board.clearTarget();
+    this.board.reset();
+    this.targetLocked = false;
+    await this.#ensureDetector();
+    this.#renderIdle();
+  }
+
+  /**
    * Looks for the target plate in the picture. The board places the only
    * sure station at once, or picks the athlete's at their first squat;
    * otherwise the plates found stay as candidates, drawn on the overlay,

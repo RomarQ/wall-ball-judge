@@ -34,6 +34,14 @@ export async function searchRecording(source: string, durationMs: number): Promi
   return { seen: found.seen, best: found.best, frame };
 }
 
+/**
+ * A recording's first frame, which the board shows while a set without the ball check is set up. The native module
+ * hands out a recording's frame only with a search look, so this reads one look and keeps its picture.
+ */
+export function firstFrame(source: string): Promise<TargetLook> {
+  return wallballVision.searchClipAt(source, 0, CUT_WIDTH, FINDER.lookScore, SEARCH_CONFIDENCE);
+}
+
 /** Searches the camera's next frame, with the judging pose's last landmarks placing the athlete. */
 export async function searchCamera(landmarks: Landmark[] | null): Promise<Searched> {
   const frame = await wallballVision.searchCamera(CUT_WIDTH, FINDER.lookScore);

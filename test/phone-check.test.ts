@@ -56,10 +56,10 @@ describe('the stored phone check', () => {
     expect(ballCheckOn()).toBe(false);
   });
 
-  it("stored under the setting's key, as 0.15.8 and earlier stored it, leaves the ball check on", () => {
+  it("stored under the setting's key, as 0.15.8 and earlier stored it, is no choice and leaves the ball check off", () => {
     localStorage.setItem('ballCheck', JSON.stringify({ runner: 'graphics', msPerLook: 30, models: 'v10' }));
 
-    expect(ballCheckOn()).toBe(true);
+    expect(ballCheckOn()).toBe(false);
   });
 });
 
