@@ -1,20 +1,20 @@
 /** Feeding the board: a recording frame by frame, and the options the pipeline judges with. */
 import { wallballVision, type JudgeOptions } from 'wallball-vision';
-import { ballCheckOn, CUT_WIDTH, JUDGING_DETECTION, MIN_SCORE, poseConfidence } from './core';
+import { CUT_WIDTH, JUDGING_DETECTION, MIN_SCORE, poseConfidence } from './core';
 import type { LookAsk, PipelineBoard } from './board';
 
 /** The longest a recording that runs late is judged without a return to the event loop, so the screen keeps updating. */
 const MAX_BUSY_MS = 50;
 
 /**
- * How the pipeline judges: the own pose on the CPU, and the ball model at `ballInput` pixels on `ballUnit` when the
- * settings check the ball. The judging pose finds the athlete at the PWA's judging figure and tracks them at the
- * settings' confidence.
+ * How the pipeline judges: the own pose on the CPU, and the ball model at `ballInput` pixels on `ballUnit`, 'off' for a
+ * board that does not check the ball. The judging pose finds the athlete at the PWA's judging figure and tracks them at
+ * the settings' confidence.
  */
 export function judgeOptions(ballUnit: string, ballInput: number): JudgeOptions {
   return {
     pose: 'OWN_CPU',
-    ball: { unit: ballCheckOn() ? ballUnit : 'off', input: ballInput, minScore: MIN_SCORE, cutWidth: CUT_WIDTH },
+    ball: { unit: ballUnit, input: ballInput, minScore: MIN_SCORE, cutWidth: CUT_WIDTH },
     detection: JUDGING_DETECTION,
     presence: poseConfidence(),
     tracking: poseConfidence(),

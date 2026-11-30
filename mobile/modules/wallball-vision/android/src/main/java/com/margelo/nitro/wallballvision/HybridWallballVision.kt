@@ -51,7 +51,7 @@ class HybridWallballVision : HybridWallballVisionSpec() {
   private val context: Context get() = NitroModules.applicationContext ?: error("no application context")
   private var clip: Clip? = null
   private var clipPipeline: FramePipeline? = null
-  private var camera: FramePipeline? = null
+  @Volatile private var camera: FramePipeline? = null
   /** The look the next camera frames start, or null for none. */
   @Volatile private var lookWanted: LookRequest? = null
   /** Where an open clip shows each frame it judges: the [HybridClipView] that names this module. */
@@ -143,14 +143,22 @@ class HybridWallballVision : HybridWallballVisionSpec() {
   }
 
   override fun openCamera(options: JudgeOptions) {
-    closeCamera()
-    camera = pipelineFor(options)
+    // Built before the old pipeline goes, so a camera that is already streaming has a pipeline for every frame.
+    val next = pipelineFor(options)
+    val old = camera
+    camera = next
+    old?.let { synchronized(it) { it.close() } }
   }
 
   override fun cameraFrame(pixels: ArrayBuffer, bytesPerRow: Double, width: Double, height: Double, orientation: String, mirrored: Boolean, tMs: Double): PoseFrame {
-    val pipeline = camera ?: error("the camera's pipeline is not open")
-    return synchronized(pipeline) {
-      CameraFrames.judge(pipeline, pixels.getBuffer(false), bytesPerRow.toInt(), width.toInt(), height.toInt(), orientation, mirrored, tMs.toLong(), lookWanted)
+    while (true) {
+      val pipeline = camera ?: error("the camera's pipeline is not open")
+      synchronized(pipeline) {
+        // A pipeline replaced while this frame waited for it is closed, and the frame goes to the one in its place.
+        if (pipeline === camera) {
+          return CameraFrames.judge(pipeline, pixels.getBuffer(false), bytesPerRow.toInt(), width.toInt(), height.toInt(), orientation, mirrored, tMs.toLong(), lookWanted)
+        }
+      }
     }
   }
 

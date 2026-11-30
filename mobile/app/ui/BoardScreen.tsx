@@ -249,11 +249,23 @@ export function BoardScreen({
     return () => clearInterval(timer);
   }, [redraw, tally]);
 
-  // The camera's pipeline opens once for the board, so a flip of the camera keeps the pose's tracking.
+  // The ball model the pipeline runs: none for a board that does not check the ball.
+  const pipelineBall = board.ballCheck ? ballUnit : 'off';
+
+  // The camera's pipeline stays open while the board shows the camera, so a flip of the camera keeps the pose's
+  // tracking. A change of the ball check opens it afresh in place, and the camera keeps judging meanwhile.
   useEffect(() => {
     if (source.kind !== 'camera') return undefined;
-    wallballVision.openCamera(judgeOptions(ballUnit, board.ballModel.input));
+    return () => wallballVision.closeCamera();
+  }, [source.kind]);
+  useEffect(() => {
+    if (source.kind !== 'camera') return;
+    wallballVision.openCamera(judgeOptions(pipelineBall, board.ballModel.input));
     setCameraReady(true);
+  }, [pipelineBall, board.ballModel.input, source.kind]);
+
+  useEffect(() => {
+    if (source.kind !== 'camera') return undefined;
     let lastDraw = 0;
     let frames = 0;
     let since = wallballVision.nowMs();
@@ -285,7 +297,6 @@ export function BoardScreen({
       cameraHandlers.frame = () => {};
       cameraHandlers.error = () => {};
       wallballVision.setLookWanted(false, undefined);
-      wallballVision.closeCamera();
     };
   }, [ballUnit, board, redraw, source.kind]);
 
@@ -407,7 +418,7 @@ export function BoardScreen({
     judgeRecording(
       board,
       source.uri,
-      judgeOptions(ballUnit, board.ballModel.input),
+      judgeOptions(pipelineBall, board.ballModel.input),
       (done, total) => {
         frames += 1;
         const now = wallballVision.nowMs();
