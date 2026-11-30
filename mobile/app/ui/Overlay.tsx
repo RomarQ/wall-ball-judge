@@ -60,7 +60,7 @@ export function Overlay({ fit, board, notice, showPose }: Props): React.JSX.Elem
       : null,
     flash: board.flash,
     notice,
-    warning: showPose && board.armed && board.warning ? warningText(board.warning) : null,
+    warning: showPose && board.warning ? warningText(board.warning) : null,
     controlSize: FINGERTIP_PT / fit.scale,
   });
   const frameWidth = place.size(fit.width);

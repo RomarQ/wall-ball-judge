@@ -938,7 +938,8 @@ export class Session {
     if (verdict && logged) logged.verdict = loggedVerdict(verdict);
     if (this.notice && performance.now() > this.notice.until) this.notice = null;
     const { warning } = this.board;
-    // As in the Android app: a replay shows no pose before its set starts, and a warning waits for the set.
+    // As in the Android app: a replay shows no pose or warning before its set starts. A live camera shows both from
+    // the start, so the judge knows the board sees the athlete before the set begins.
     const showPose = this.source === 'camera' || this.armed;
 
     render(this.canvas, {
@@ -946,7 +947,7 @@ export class Session {
       depth: showPose ? depth : null,
       flash: this.board.flash,
       notice: this.notice,
-      warning: this.armed && warning ? warningText(warning) : null,
+      warning: showPose && warning ? warningText(warning) : null,
       mirror: this.#mirrored(),
       target: this.#targetFrame(),
     });
