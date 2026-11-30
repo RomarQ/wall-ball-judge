@@ -33,6 +33,7 @@ import {
 } from './placement';
 import type { Rect } from './reach';
 import { bannerOf, type RepTimes, type TallyBanner } from './tally';
+import { turnBox, turnedSize, type Turn } from './turn';
 import type { Box, Landmark } from './types';
 
 /** How long the board shows a verdict's banner, and a ball a look found, on the judging clock. */
@@ -116,6 +117,8 @@ export class Board {
   /** The sure stations the athlete's next squat picks between, or null when no squat picks. */
   #atSquat: number[][] | null = null;
   #finder: FinderOptions = FINDER;
+  /** Whether the target and the plates offered stand as the set-up's first search left them, untouched by the judge. */
+  #bySearch = false;
   /** When the narrowed view last started to show no one, or null while it shows someone. */
   #viewEmptySince: number | null = null;
   /** The last narrowed view that showed someone in the target's lane, which an athlete resting out of sight keeps. */
@@ -164,6 +167,7 @@ export class Board {
   searched(seen: Seen, finder: FinderOptions): SearchOutcome {
     const first = !this.#searched;
     this.#searched = true;
+    this.#bySearch = first;
     this.clearCandidates();
     this.candidates = seen.look.plates;
     this.stations = stationsOf(this.candidates, finder);
@@ -182,6 +186,7 @@ export class Board {
 
   /** Places the target from the station of candidate `index`. */
   placeCandidate(index: number): void {
+    this.#bySearch = false;
     const station = this.stations.find((s) => s.includes(index));
     if (station) this.#place(station);
   }
@@ -226,6 +231,7 @@ export class Board {
 
   /** Leaves no target placed: no plates, no lines and no spot, so the board judges the squat alone. */
   clearTarget(): void {
+    this.#bySearch = false;
     this.#atSquat = null;
     Object.assign(this.judge.target.lines, { upper: null, lower: null });
     this.targetX = null;
@@ -233,8 +239,13 @@ export class Board {
     this.#openView(false);
   }
 
-  /** Places the target from plate boxes in pixels: one plate, or a pair holding a mark each. */
+  /** Places the target the judge set, from plate boxes in pixels: one plate, or a pair holding a mark each. */
   placeBoxes(boxes: Rect[]): void {
+    this.#bySearch = false;
+    this.#placeBoxes(boxes);
+  }
+
+  #placeBoxes(boxes: Rect[]): void {
     this.#atSquat = null;
     const placed = placePlates(boxes, this.width, this.height);
     Object.assign(this.judge.target.lines, placed.lines);
@@ -309,6 +320,41 @@ export class Board {
     this.depth = { ok: false, reason: 'no-pose' };
   }
 
+  /**
+   * Turns the picture by `turn`, for a camera picture judged upright from the next frame on, and judges afresh:
+   * nothing read across the picture was a squat. A target the judge placed, and plates a later search offered, turn
+   * with the picture. What the set-up's first search left does not: across the picture the plates of two stations
+   * stack like one rig's, and the detector misses plates lying on their side. It goes, and the next search counts as
+   * the set-up's first. Returns whether it went, so the caller searches the upright picture.
+   */
+  turn(turn: Turn): boolean {
+    if (turn === 0) return false;
+    const { width, height } = this;
+    const turned = <B extends Rect>(box: B) => turnBox(box, width, height, turn);
+    const plates = this.plates.map((p) =>
+      turned({ x: p.x * height, y: p.y * height, w: p.w * height, h: p.h * height }),
+    );
+    const sure = this.#atSquat && new Set(this.#atSquat.flat());
+    const bySearch = this.#bySearch;
+    this.candidates = this.candidates.map(turned);
+    ({ width: this.width, height: this.height } = turnedSize(width, height, turn));
+    this.judge.reset();
+    this.ball = null;
+    this.landmarks = null;
+    this.depth = { ok: false, reason: 'no-pose' };
+    if (bySearch) {
+      this.clearCandidates();
+      this.clearTarget();
+      this.#searched = false;
+      return true;
+    }
+    this.stations = stationsOf(this.candidates, this.#finder);
+    if (plates.length) this.placeBoxes(plates);
+    else this.#openView(false);
+    if (sure) this.#atSquat = this.stations.filter((station) => station.some((i) => sure.has(i)));
+    return false;
+  }
+
   /** Opens `poseView` to the whole picture; `forGood` keeps it open until the target or the set changes. */
   #openView(forGood: boolean): void {
     this.poseView = null;
@@ -360,7 +406,7 @@ export class Board {
   #place(station: number[]): void {
     const boxes = station.map((i) => this.candidates[i]);
     this.clearCandidates();
-    this.placeBoxes(boxes);
+    this.#placeBoxes(boxes);
   }
 
   #counted(verdict: Verdict, tMs: number): void {

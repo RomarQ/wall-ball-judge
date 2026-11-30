@@ -20,8 +20,8 @@ const MIN_PLATE = 0.015;
 const TAP_SLOP = 10;
 
 /**
- * Where a pointer landed on the painted frame, in fractions of it, or null
- * when it landed beside the picture.
+ * Where a pointer landed on the painted frame, in fractions of the picture as
+ * the board draws it, or null when it landed beside the picture.
  *
  * `object-fit: contain` leaves a band on two sides, and a portrait clip in a
  * landscape viewport leaves more band than picture. A touch on the band names
@@ -30,7 +30,15 @@ const TAP_SLOP = 10;
 export function pointOnFrame(rect: FrameRect, clientX: number, clientY: number): Point | null {
   const x = (clientX - rect.left) / rect.width;
   const y = (clientY - rect.top) / rect.height;
-  return x < 0 || x > 1 || y < 0 || y > 1 ? null : { x, y };
+  if (x < 0 || x > 1 || y < 0 || y > 1) return null;
+  if (rect.turn === 1) return { x: y, y: 1 - x };
+  if (rect.turn === 3) return { x: 1 - y, y: x };
+  return { x, y };
+}
+
+/** The sides of the picture as the board draws it, in CSS pixels on screen. */
+function drawnSides(rect: FrameRect): { width: number; height: number } {
+  return rect.turn === 0 ? rect : { width: rect.height, height: rect.width };
 }
 
 /**
@@ -64,9 +72,9 @@ export function bindTargetDrag(viewport: HTMLElement, session: Session): void {
   const pointAt = (e: PointerEvent): { at: Point; unit: Point; reach: number } | null => {
     const r = session.frameRect();
     const at = r ? pointOnFrame(r, e.clientX, e.clientY) : null;
-    return r && at
-      ? { at, unit: { x: (at.x * r.width) / r.height, y: at.y }, reach: FINGERTIP_PT / r.height }
-      : null;
+    if (!r || !at) return null;
+    const { width, height } = drawnSides(r);
+    return { at, unit: { x: (at.x * width) / height, y: at.y }, reach: FINGERTIP_PT / height };
   };
 
   viewport.addEventListener('pointerdown', (e) => {

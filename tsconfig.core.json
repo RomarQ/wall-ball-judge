@@ -16,6 +16,7 @@
     "src/readiness.ts",
     "src/scoreboard-wire.ts",
     "src/set-record.ts",
-    "src/tally.ts"
+    "src/tally.ts",
+    "src/turn.ts"
   ]
 }

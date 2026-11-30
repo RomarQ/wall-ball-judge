@@ -91,6 +91,7 @@ const session = new Session({
     session.targetLocked = false;
     notice(t('board.picked'), t('board.placedBanner'), 'ok');
   },
+  onSearchAgain: () => void findTarget(),
   onTrackingLost: () => audio.trackingLost(),
   record: recordVideo,
   onStopped(result) {
@@ -322,9 +323,9 @@ function pickCandidate(e: PointerEvent): void {
   const p = r ? pointOnFrame(r, e.clientX, e.clientY) : null;
   if (!p) return;
   const mirrored = session.source === 'camera' && session.facingMode === 'user';
-  const px = (mirrored ? 1 - p.x : p.x) * session.video.videoWidth;
-  const py = p.y * session.video.videoHeight;
-  const height = session.video.videoHeight;
+  const { width, height } = session.board;
+  const px = (mirrored ? 1 - p.x : p.x) * width;
+  const py = p.y * height;
   // A finger's worth of the picture, or the candidate's own size when it is bigger.
   const reach = (c: Box) => Math.max(c.w, c.h, height * TAP_REACH);
   let index = -1;

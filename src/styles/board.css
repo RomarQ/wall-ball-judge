@@ -33,6 +33,7 @@
 }
 .viewport {
   position: relative;
+  container-type: size;
   width: 100%;
   height: 100%;
   background: var(--graphite);
@@ -58,6 +59,20 @@
 }
 .viewport video.mirror {
   transform: scaleX(-1);
+}
+/* A picture the board judges turned upright: its overlay is turned back to lie over the video. */
+.viewport canvas[data-turn] {
+  inset: auto;
+  top: 50%;
+  left: 50%;
+  width: 100cqh;
+  height: 100cqw;
+}
+.viewport canvas[data-turn='1'] {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.viewport canvas[data-turn='3'] {
+  transform: translate(-50%, -50%) rotate(-90deg);
 }
 
 /*

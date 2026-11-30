@@ -24,6 +24,7 @@ import { TargetFinder } from './target-finder';
 import type { LookTicket } from './frame-judge';
 import type { RepTimes } from './tally';
 import type { Frame } from './frame';
+import { TURN, TurnReader, turnedSize, turnMatrix, type Turn } from './turn';
 import type { Landmark, Unit } from './types';
 import { flatLandmarks, JudgeLog, loggedVerdict, type LoggedTarget } from './judge-log';
 import type { Rect } from './reach';
@@ -64,6 +65,8 @@ export interface FrameRect {
   top: number;
   width: number;
   height: number;
+  /** Quarter turns clockwise from the picture as the board judges and draws it to the picture as the screen shows it. */
+  turn: Turn;
 }
 
 export interface SessionOptions {
@@ -86,6 +89,8 @@ export interface SessionOptions {
   onStopped?: (result: Recording | null) => void;
   /** The board placed the station the athlete squats under. */
   onPicked?: () => void;
+  /** The picture turned upright, and the target the set-up's search left went with it: a search places it again. */
+  onSearchAgain?: () => void;
   /**
    * How the ball check gets its detector on `unit`: the app's own, from the
    * config, by default. A tool passes another to judge a different model, or
@@ -162,6 +167,7 @@ export class Session {
   onFrame: (tick: FrameTick) => void;
   onStopped: (result: Recording | null) => void;
   onPicked: () => void;
+  onSearchAgain: () => void;
   readonly record: () => boolean;
   recorder: SessionRecorder | null = null;
 
@@ -208,6 +214,7 @@ export class Session {
     onFrame = noop,
     onStopped = noop,
     onPicked = noop,
+    onSearchAgain = noop,
   }: SessionOptions) {
     this.video = video;
     this.canvas = canvas;
@@ -218,12 +225,15 @@ export class Session {
     this.onFrame = onFrame;
     this.onStopped = onStopped;
     this.onPicked = onPicked;
+    this.onSearchAgain = onSearchAgain;
     this.record = record;
 
     this.board.setRequired(requiredAtStart());
     this.ballCheck = ballCheckOn();
     this.facingMode = localStorage.getItem('facingMode') === 'environment' ? 'environment' : 'user';
     this.stats = this.#freshStats();
+    // The screen turned, and the camera's picture with it, so a turn the board read before would tip it over.
+    video.addEventListener('resize', () => this.#unturn());
   }
 
   get counter(): RepCounter {
@@ -280,6 +290,14 @@ export class Session {
     return outcome;
   }
 
+  /** The plates in the picture as the board now judges it. */
+  async #lookForPlates(finder: TargetFinder): Promise<Seen> {
+    const turn = this.#turn;
+    const seen = await this.#searchPlates(finder);
+    // The picture turned during the search, and its plates lie across the board's new one.
+    return turn === this.#turn ? seen : this.#lookForPlates(finder);
+  }
+
   /**
    * The plates in the frames of a clip that `searchClip` reads, or in the one
    * frame a camera is showing.
@@ -288,13 +306,13 @@ export class Session {
    * does not jump between them while the search runs. The view then shows the
    * frame the plates came from.
    */
-  async #lookForPlates(finder: TargetFinder): Promise<Seen> {
+  async #searchPlates(finder: TargetFinder): Promise<Seen> {
     const src = this.video.currentSrc;
     if (this.source !== 'file' || !this.video.paused || !src) {
       // The judging pose reads every frame of a running camera or clip, so its
       // last answer places the athlete. A second pose would load and run on
       // the main thread, which on a phone freezes the picture.
-      const frame = this.video;
+      const frame = this.#upright(this.video, this.#turnedSearch);
       return this.#seen(await finder.find(frame), frame, this.board.landmarks);
     }
     const reader = document.createElement('video');
@@ -309,7 +327,7 @@ export class Session {
         reader.duration,
         async (at) => {
           await seekTo(reader, at);
-          const seen = await this.#look(finder, reader);
+          const seen = await this.#look(finder, this.#upright(reader, this.#turnedSearch));
           return { seen, best: finder.lastBest };
         },
         finder.cfg,
@@ -450,6 +468,16 @@ export class Session {
   #held: { tMs: number; landmarks: Landmark[] | null } | null = null;
   /** The picture the pose reads while the board narrows its view. */
   #viewCanvas: HTMLCanvasElement | null = null;
+  /** Quarter turns clockwise from the camera's picture to the upright one the board judges. See turn.ts. */
+  #turn: Turn = 0;
+  #turnReader = new TurnReader({
+    visibilityMin: config.depth.visibilityMin,
+    minTorso: config.depth.minTorso,
+    ...TURN,
+  });
+  /** The video turned upright for the judging, and for a target search apart, which outlives a frame. */
+  #turnedFrame = document.createElement('canvas');
+  #turnedSearch = document.createElement('canvas');
   /** The revision the loaded target detector came from. */
   #detectorsOf: string | null = null;
   /** The ball model the loaded ball detector runs, as `ballModelInUse` names it. */
@@ -510,6 +538,7 @@ export class Session {
       top: r.top + (r.height - height) / 2,
       width,
       height,
+      turn: this.#shownTurn(),
     };
   }
 
@@ -661,6 +690,7 @@ export class Session {
     this.log = new URLSearchParams(location.search).has('log')
       ? new JudgeLog({ depth: config.depth, ball: config.ball })
       : null;
+    this.#unturn();
     // A tap or a script may place the target before the first frame sizes the board.
     const { w, h } = this.#frameSize();
     this.board.width = w;
@@ -803,9 +833,53 @@ export class Session {
     return typeof shown === 'number' && Number.isFinite(shown) ? shown : this.stats.valid;
   }
 
-  /** The picture's size in pixels. */
+  /** The picture's size in pixels, as the board judges it. */
   #frameSize(): { w: number; h: number } {
-    return { w: this.video.videoWidth, h: this.video.videoHeight };
+    const { width: w, height: h } = turnedSize(this.video.videoWidth, this.video.videoHeight, this.#turn);
+    return { w, h };
+  }
+
+  /** `video` as the board judges it: drawn upright on `canvas` while the camera's picture lies on its side. */
+  #upright(video: HTMLVideoElement, canvas: HTMLCanvasElement): Frame {
+    if (this.#turn === 0) return video;
+    const { videoWidth: w, videoHeight: h } = video;
+    const size = turnedSize(w, h, this.#turn);
+    if (canvas.width !== size.width || canvas.height !== size.height) Object.assign(canvas, size);
+    const ctx = canvas.getContext('2d')!;
+    ctx.setTransform(...turnMatrix(w, h, this.#turn));
+    ctx.drawImage(video, 0, 0);
+    return canvas;
+  }
+
+  /** Judges the camera's picture turned by `turn` from the next frame on. */
+  #turnBy(turn: Turn): void {
+    this.#turn = turn;
+    const searchAgain = this.board.turn(turn);
+    this.pose?.retrack();
+    this.#held = null;
+    this.#resizeCanvas();
+    this.#showTurn();
+    if (searchAgain) this.onSearchAgain();
+  }
+
+  /** Judges the camera's picture as it comes, and reads its turn afresh from the next athlete. */
+  #unturn(): void {
+    this.#turn = 0;
+    this.#turnReader.reset();
+    this.#held = null;
+    this.#showTurn();
+  }
+
+  /** Quarter turns clockwise from the judged picture to the one on screen: the turn undone, unless the front camera's mirror reverses it. */
+  #shownTurn(): Turn {
+    return this.#mirrored() || this.#turn === 0 ? this.#turn : ((4 - this.#turn) as Turn);
+  }
+
+  /** Lays the overlay over the video: turned back to the screen's picture, see `.viewport canvas[data-turn]`. */
+  #showTurn(): void {
+    const turn = this.#shownTurn();
+    if (turn) this.canvas.dataset.turn = String(turn);
+    else delete this.canvas.dataset.turn;
   }
 
   #resizeCanvas(): void {
@@ -821,9 +895,17 @@ export class Session {
     const pose = this.pose;
     if (!pose) return;
     this.#resizeCanvas();
-    const frame = this.video;
+    const frame = this.#upright(this.video, this.#turnedFrame);
 
     const landmarks = this.#landmarks(pose, frame, tMs);
+    // A held clip shows one frame on every pass, and one frame holds no turn however often it is read.
+    if (this.#turnReader.settled === null && !this.video.paused) {
+      const turn = this.#turnReader.read(landmarks, this.canvas.width, this.canvas.height);
+      if (turn) {
+        this.#turnBy(turn);
+        return;
+      }
+    }
     const logged = this.log?.frame(
       {
         tMs,

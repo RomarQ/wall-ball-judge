@@ -15,8 +15,8 @@ const check = (name: string, actual: unknown, expected: unknown) => {
 // A portrait clip in the judge's viewport, as a phone measured it: the video
 // element is 370 wide and the picture inside it 150, leaving 110 of band on
 // each side. The camera letterboxes the other way, band above and below.
-const portrait = { left: 121, top: 197, width: 150, height: 266 };
-const camera = { left: 11, top: 226, width: 370, height: 208 };
+const portrait = { left: 121, top: 197, width: 150, height: 266, turn: 0 as const };
+const camera = { left: 11, top: 226, width: 370, height: 208, turn: 0 as const };
 
 check('a touch on the picture gives where it landed', pointOnFrame(portrait, 196, 330), {
   x: 0.5,
@@ -25,6 +25,17 @@ check('a touch on the picture gives where it landed', pointOnFrame(portrait, 196
 check('a touch on the band beside the picture gives nothing', pointOnFrame(portrait, 289, 330), null);
 check('and so does one above the picture', pointOnFrame(camera, 196, 200), null);
 check('the picture takes its own edges', pointOnFrame(portrait, 271, 197), { x: 1, y: 0 });
+// A camera picture on its side, judged upright: the overlay turned clockwise has its top left at the screen's top
+// right, and turned the other way at the screen's bottom left. A touch there is the board's top left corner.
+const sideways = { left: 100, top: 200, width: 200, height: 400 };
+check(
+  "a touch on a turned picture lands where the board draws it, not where the screen's own corner is",
+  [pointOnFrame({ ...sideways, turn: 1 }, 300, 200), pointOnFrame({ ...sideways, turn: 3 }, 100, 600)],
+  [
+    { x: 0, y: 0 },
+    { x: 0, y: 0 },
+  ],
+);
 
 // The finder placed the next lane's plate, and the judge taps the athlete's own.
 check(
