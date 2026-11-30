@@ -212,7 +212,7 @@ function showCamera(on: boolean): void {
   // Choosing the target comes before the set, so the finder is offered and
   // counting waits. Once armed the finder shrinks to a button beside the
   // status line, because a camera knocked mid-set still has to be put right.
-  $('setup').hidden = !on || session.armed;
+  $('setup').hidden = $('ball-switch').hidden = !on || session.armed;
   // Without the ball check there is no target to find, and the set-up is the start button alone.
   $('find').hidden = !session.ballCheck;
   $('refind').hidden = !on || !session.armed || !session.ballCheck;
@@ -327,6 +327,8 @@ async function turnBallCheck(on: boolean): Promise<void> {
   } finally {
     ballSwitch.disabled = go.disabled = false;
   }
+  // A stop during the load has already put the view back to its prompt.
+  if (!session.running) return;
   showCamera(true);
   if (session.ballCheck) await findTarget();
 }

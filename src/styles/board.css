@@ -152,7 +152,6 @@
   min-height: 3.5rem;
   padding: 0 0.75rem;
 }
-.setup .switch,
 .setup:has(#find[hidden]) #go {
   grid-column: 1 / -1;
 }
@@ -425,9 +424,10 @@
   .station {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(17rem, 24rem);
-    grid-template-rows: minmax(0, 1fr) auto auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
     grid-template-areas:
       'camera .'
+      'camera ball'
       'camera scoreboard'
       'camera foot'
       'camera .';
@@ -436,6 +436,9 @@
   }
   .camera {
     grid-area: camera;
+  }
+  #ball-switch {
+    grid-area: ball;
   }
   .scoreboard {
     grid-area: scoreboard;

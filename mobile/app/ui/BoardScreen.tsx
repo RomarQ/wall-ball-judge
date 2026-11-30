@@ -558,28 +558,28 @@ export function BoardScreen({
           ) : null}
 
           {phase === 'choosing' || phase === 'searching' ? (
-            <View style={styles.setupArea}>
-              <View style={styles.setup}>
-                <Button label={t('board.go')} onPress={go} primary tall icon={<Play colour={COLOURS.onChalk} />} />
-                {board.ballCheck ? <Button label={t('board.find')} onPress={() => void find()} tall icon={<Aim />} /> : null}
-              </View>
-              <View style={styles.switchRow}>
-                <Text style={styles.switchLabel}>{t('settings.ballCheck')}</Text>
-                <Switch
-                  label={t('settings.ballCheck')}
-                  on={board.ballCheck}
-                  disabled={phase === 'searching'}
-                  onChange={(on) => {
-                    setBallCheckOn(on);
-                    setBallCheck(on);
-                  }}
-                />
-              </View>
+            <View style={styles.setup}>
+              <Button label={t('board.go')} onPress={go} primary tall icon={<Play colour={COLOURS.onChalk} />} />
+              {board.ballCheck ? <Button label={t('board.find')} onPress={() => void find()} tall icon={<Aim />} /> : null}
             </View>
           ) : null}
         </View>
 
         <View style={wide ? styles.side : styles.under}>
+          {phase === 'choosing' || phase === 'searching' ? (
+            <View style={styles.switchRow}>
+              <Text style={styles.switchLabel}>{t('settings.ballCheck')}</Text>
+              <Switch
+                label={t('settings.ballCheck')}
+                on={board.ballCheck}
+                disabled={phase === 'searching'}
+                onChange={(on) => {
+                  setBallCheckOn(on);
+                  setBallCheck(on);
+                }}
+              />
+            </View>
+          ) : null}
           <Scoreboard
             tally={tally}
             required={board.required}
@@ -873,7 +873,6 @@ const styles = StyleSheet.create({
   startingText: { color: COLOURS.chalk, fontSize: 1.05 * REM, fontWeight: '600', textAlign: 'center' },
   camBar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TAP },
   camStatus: { flex: 1, color: COLOURS.steel, fontSize: 15, lineHeight: 19, textAlign: 'center' },
-  setupArea: { gap: 8 },
   setup: { flexDirection: 'row', gap: 8 },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: REM, minHeight: 3 * REM },
   switchLabel: { flex: 1, color: COLOURS.chalk, fontSize: REM },

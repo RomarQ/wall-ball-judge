@@ -31,6 +31,11 @@ import {
 } from './settings';
 import { watchVersion } from './version';
 
+/** Shows the settings as they now stand: the board's own switch turns the ball check on and off as well. */
+export function settingsShown(): void {
+  $<HTMLInputElement>('ball-check').checked = ballCheckOn();
+}
+
 /**
  * Names the one voice that will speak the count.
  *

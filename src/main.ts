@@ -11,7 +11,7 @@ import { bindDesktopHint } from './desktop-site';
 import { bindHome, checkRunning, homeShown } from './home';
 import { translatePage } from './i18n';
 import { $ } from './dom';
-import { bindSettings } from './settings-view';
+import { bindSettings, settingsShown } from './settings-view';
 import { watchVersion } from './version';
 import { go, watchViews } from './views';
 
@@ -108,7 +108,10 @@ watchVersion((version) => {
 
 watchViews(async (view, from) => {
   // The settings offer the way back to the board only when they were opened from it, as the Android app's do.
-  if (view === 'settings') $('settings-board').hidden = from !== 'judge';
+  if (view === 'settings') {
+    $('settings-board').hidden = from !== 'judge';
+    settingsShown();
+  }
   // The camera runs for the board alone.
   if (from === 'judge' && loading) await (await loading.catch(() => null))?.stopSet();
   if (view === 'judge') void loadBoard();
