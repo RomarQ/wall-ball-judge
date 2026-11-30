@@ -3,7 +3,7 @@ import { BackHandler, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { scoreLink, wallballVision, type VideoItem } from 'wallball-vision';
 import { DisplaySender, readyBluetooth } from './app/pair';
-import { storedRequired, storeRequired, Tally } from './app/core';
+import { ballCheckOn, storedRequired, storeRequired, Tally } from './app/core';
 import { ballModel, type TrainedFile } from './app/detect';
 import { liveTallyStore, tallySounds } from './app/sound';
 import { BoardScreen, BoardStarting, type AutoSet, type BoardSource } from './app/ui/BoardScreen';
@@ -58,7 +58,7 @@ function Main({ board, auto, display, linkFirst }: { board?: string; auto?: Auto
   const [settings, setSettings] = useState(false);
   const [tally] = useState(() => new Tally(tallySounds, liveTallyStore));
   // The link to a display outlives a board, so the next set goes to the same display.
-  const [sender] = useState(() => new DisplaySender({ tally, required: storedRequired, setRequired: storeRequired }));
+  const [sender] = useState(() => new DisplaySender({ tally, required: storedRequired, setRequired: storeRequired, squatOnly: () => !ballCheckOn() }));
   const [ballUnits, setBallUnits] = useState<Record<number, string>>({});
   // A board keeps the size it opened with; the next board takes the size the settings chose, which the check runs ahead for.
   const ballInput = screen.name === 'board' ? screen.ballModel.input : ballModel().input;

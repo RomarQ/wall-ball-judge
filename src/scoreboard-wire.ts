@@ -57,6 +57,8 @@ export interface BoardState {
   running: boolean;
   /** The target the athlete must reach, or null until the set's first hit picks it. */
   required: Target | null;
+  /** The board judges the squat alone, so its target no-reps and its division count for nothing. */
+  squatOnly: boolean;
   /** The banner of the change numbered `seq`. */
   flash: BoardFlash | null;
 }
@@ -68,7 +70,15 @@ const EVENTS: (BoardEvent | null)[] = [null, 'rep', 'targetFault', 'moveFault'];
 const PLATES: (Target | null)[] = [null, 'upper', 'lower'];
 const REASONS: BoardFlash['reason'][] = [null, 'depth', 'target'];
 // Bit 2 stays unset: the contract in docs/scoreboard.md reserves it.
-const FLAG = { running: 1, lower: 4, flash: 8, valid: 16, ballSeen: 32, unpicked: 64 } as const;
+const FLAG = {
+  running: 1,
+  lower: 4,
+  flash: 8,
+  valid: 16,
+  ballSeen: 32,
+  unpicked: 64,
+  squatOnly: 128,
+} as const;
 /** `maxDepth` crosses in tenths. */
 const DEPTH_SCALE = 10;
 
@@ -84,6 +94,7 @@ export function encodeBoard(state: BoardState): Uint8Array {
   if (flash) flags |= FLAG.flash;
   if (flash?.valid) flags |= FLAG.valid;
   if (flash?.ballSeen) flags |= FLAG.ballSeen;
+  if (state.squatOnly) flags |= FLAG.squatOnly;
   view.setUint8(0, BOARD_VERSION);
   view.setUint8(1, state.seq & 0xff);
   view.setUint8(2, EVENTS.indexOf(state.event));
@@ -122,6 +133,7 @@ export function decodeBoard(bytes: ArrayLike<number>): BoardState | null {
     elapsedMs: view.getUint32(10, true),
     running: on(FLAG.running),
     required: on(FLAG.unpicked) ? null : on(FLAG.lower) ? 'lower' : 'upper',
+    squatOnly: on(FLAG.squatOnly),
     flash: on(FLAG.flash)
       ? {
           valid: on(FLAG.valid),

@@ -114,7 +114,7 @@ watchViews(async (view, from) => {
   }
   // The camera runs for the board alone.
   if (from === 'judge' && loading) await (await loading.catch(() => null))?.stopSet();
-  if (view === 'judge') void loadBoard();
+  if (view === 'judge') void loadBoard().then((b) => b.boardShown());
   homeShown(view === 'home');
   takeNewBuild();
 });

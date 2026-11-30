@@ -17,6 +17,7 @@ import {
   type GestureResponderEvent,
   type LayoutRectangle,
   type PanResponderGestureState,
+  type TextLayoutEvent,
 } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Camera, useCameraDevice, useCameraPermission, useFrameOutput, useVideoOutput } from 'react-native-vision-camera';
@@ -66,9 +67,9 @@ const NOTHING_TO_RESET_MS = 1500;
 const CORNER = REM;
 /** Reset's width, and the division block's above it, so the two line up; the PWA's --side. */
 const SIDE = 8.5 * REM;
-/** A fault's number and label, in their line heights. */
-const FAULT_N_LINE = 28;
-const FAULT_WHAT_LINE = 15;
+/** A number's label: its line height, and its gap below the number's baseline; the PWA's 0.9375rem and --to-label. */
+const LABEL_LINE = 15;
+const TO_LABEL = 7;
 /** The narrowest screen on its side that puts the scoreboard beside the picture, and the scoreboard's width there; the PWA's. */
 const WIDE_MIN = 600;
 const WIDE_SIDE = 24 * REM;
@@ -154,7 +155,13 @@ export function BoardScreen({
   const [facing, setFacing] = useState<Facing>(() => (localStorage.getItem(FACING_KEY) === 'environment' ? 'environment' : 'user'));
   const [fps, setFps] = useState(0);
   useEffect(
-    () => sender.watch({ tally, required: () => board.required, setRequired: (which) => board.setRequired(which) }),
+    () =>
+      sender.watch({
+        tally,
+        required: () => board.required,
+        setRequired: (which) => board.setRequired(which),
+        squatOnly: () => !board.ballCheck,
+      }),
     [sender, tally, board],
   );
   useEffect(() => sender.subscribe(redraw), [sender, redraw]);
@@ -587,6 +594,11 @@ export function BoardScreen({
                 onChange={(on) => {
                   setBallCheckOn(on);
                   setBallCheck(on);
+                  // What the search said was about the target that goes with the check.
+                  if (!on) {
+                    if (saidTimer.current) clearTimeout(saidTimer.current);
+                    setSaid(null);
+                  }
                 }}
               />
             </View>
@@ -594,6 +606,7 @@ export function BoardScreen({
           <Scoreboard
             tally={tally}
             required={board.required}
+            squatOnly={!board.ballCheck}
             onRequired={(which) => {
               board.setRequired(which);
               sender.resend();
@@ -633,19 +646,39 @@ export function BoardStarting({ onHome, onSettings }: { onHome: () => void; onSe
   );
 }
 
+/**
+ * Trims a Text to its cap height and baseline, from its font's own metrics, as the PWA's `text-box: trim-both cap
+ * alphabetic` does. `cap` is the height that is left.
+ */
+function useCapTrim() {
+  const [trim, setTrim] = useState({ marginTop: 0, marginBottom: 0, cap: 0 });
+  const onTextLayout = useCallback((e: TextLayoutEvent) => {
+    const line = e.nativeEvent.lines[0];
+    if (!line) return;
+    const next = { marginTop: line.capHeight - line.ascender, marginBottom: -line.descender, cap: line.capHeight };
+    setTrim((prev) => (prev.marginTop === next.marginTop && prev.marginBottom === next.marginBottom && prev.cap === next.cap ? prev : next));
+  }, []);
+  return { style: { marginTop: trim.marginTop, marginBottom: trim.marginBottom }, cap: trim.cap, onTextLayout };
+}
+
 /** The scoreboard: the no-reps, the count, the division and its plates, and the set clock with Reset. */
 function Scoreboard({
   tally,
   required,
+  squatOnly,
   onRequired,
   byHand,
 }: {
   tally: Tally;
   required: Target | null;
+  /** The board judges the squat alone: the target no-reps and the division stay in view, faded and disabled. */
+  squatOnly: boolean;
   onRequired: (which: Target) => void;
   byHand: (count: () => void) => void;
 }) {
   const [tallyWidth, setTallyWidth] = useState(0);
+  const numberTrim = useCapTrim();
+  const countTrim = useCapTrim();
   const [reset, setReset] = useState<'idle' | 'armed' | 'nothing'>('idle');
   const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
@@ -680,11 +713,18 @@ function Scoreboard({
     resetTimer.current = setTimeout(() => setReset('idle'), next === 'armed' ? RESET_ARMED_MS : NOTHING_TO_RESET_MS);
   };
 
-  const fault = (part: 'targetFault' | 'moveFault', n: number, what: string, icon: React.ReactNode, count: () => void) => (
-    <Pressable style={[styles.fault, lit(part) && styles.faultLit]} onPress={() => byHand(count)} accessibilityRole="button">
+  const fault = (part: 'targetFault' | 'moveFault', n: number, what: string, icon: React.ReactNode, count: () => void, disabled = false) => (
+    <Pressable
+      style={[styles.fault, lit(part) && styles.faultLit, disabled && styles.disabled]}
+      onPress={() => byHand(count)}
+      disabled={disabled}
+      accessibilityRole="button"
+    >
       {icon}
       <View>
-        <Text style={styles.faultN}>{n}</Text>
+        <Text style={[styles.faultN, numberTrim.style]} onTextLayout={numberTrim.onTextLayout}>
+          {n}
+        </Text>
         <Text style={styles.faultWhat}>{what}</Text>
       </View>
     </Pressable>
@@ -693,7 +733,12 @@ function Scoreboard({
   const plate = (which: Target, label: string) => {
     const light = lit(which);
     return (
-      <Pressable style={styles.plateButton} onPress={() => byHand(() => tally.hitByHand(which, required))} accessibilityLabel={label}>
+      <Pressable
+        style={[styles.plateButton, squatOnly && styles.disabled]}
+        onPress={() => byHand(() => tally.hitByHand(which, required))}
+        disabled={squatOnly}
+        accessibilityLabel={label}
+      >
         <Plate
           size={TAP - 10}
           colour={which === required ? COLOURS.chalk : COLOURS.rule}
@@ -704,7 +749,7 @@ function Scoreboard({
   };
 
   const pill = (which: Target, label: string) => (
-    <Pressable style={[styles.pill, which === required && styles.pillOn]} onPress={() => onRequired(which)}>
+    <Pressable style={[styles.pill, which === required && styles.pillOn, squatOnly && styles.disabled]} onPress={() => onRequired(which)} disabled={squatOnly}>
       <Text style={[styles.pillText, which === required && styles.pillTextOn]}>{label}</Text>
     </Pressable>
   );
@@ -713,12 +758,17 @@ function Scoreboard({
     <View style={styles.scoreboard}>
       <View style={styles.board}>
         <View style={styles.faults}>
-          {fault('targetFault', tally.targetFaults, t('board.target'), <TargetFault />, () => tally.targetFault())}
+          {fault('targetFault', tally.targetFaults, t('board.target'), <TargetFault />, () => tally.targetFault(), squatOnly)}
           {fault('moveFault', tally.moveFaults, t('board.squat'), <SquatFault />, () => tally.noRep())}
         </View>
-        <View style={styles.tally} onLayout={(e) => setTallyWidth(e.nativeEvent.layout.width)}>
+        <View
+          // A fault's number and label sit centred in its button, so the count's label rises by the same margin.
+          style={[styles.tally, { paddingBottom: (TAP - numberTrim.cap - TO_LABEL - LABEL_LINE) / 2 }]}
+          onLayout={(e) => setTallyWidth(e.nativeEvent.layout.width)}
+        >
           <Text
-            style={[styles.count, { fontSize: Math.min(9 * REM, 0.66 * tallyWidth) || 4 * REM }, lit('count') && styles.countLit]}
+            style={[styles.count, countTrim.style, { fontSize: Math.min(9 * REM, 0.66 * tallyWidth) || 4 * REM }, lit('count') && styles.countLit]}
+            onTextLayout={countTrim.onTextLayout}
             numberOfLines={1}
           >
             {tally.count}
@@ -885,6 +935,7 @@ const styles = StyleSheet.create({
   camBar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TAP },
   camStatus: { flex: 1, color: COLOURS.steel, fontSize: 15, lineHeight: 19, textAlign: 'center' },
   setup: { flexDirection: 'row', gap: 8 },
+  disabled: { opacity: 0.4 },
   switchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: REM, minHeight: 3 * REM },
   switchLabel: { flex: 1, color: COLOURS.chalk, fontSize: REM },
   scoreboard: { gap: 4, paddingTop: 8, paddingHorizontal: 12, paddingBottom: 6, backgroundColor: COLOURS.graphite, borderRadius: CORNER },
@@ -893,12 +944,12 @@ const styles = StyleSheet.create({
   faults: { gap: 6, alignItems: 'flex-start' },
   fault: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: TAP, paddingHorizontal: 5, marginHorizontal: -5, borderRadius: 8 },
   faultLit: { backgroundColor: 'rgba(255,82,72,0.35)' },
-  faultN: { color: COLOURS.chalk, fontFamily: CONDENSED, fontSize: 26, fontWeight: '800', lineHeight: FAULT_N_LINE },
-  faultWhat: { color: COLOURS.steel, fontFamily: CONDENSED, fontSize: 13, lineHeight: FAULT_WHAT_LINE },
-  tally: { flex: 1, alignItems: 'center', paddingBottom: (TAP - FAULT_N_LINE - FAULT_WHAT_LINE) / 2 },
+  faultN: { color: COLOURS.chalk, fontFamily: CONDENSED, fontSize: 26, fontWeight: '800', includeFontPadding: false },
+  faultWhat: { marginTop: TO_LABEL, color: COLOURS.steel, fontFamily: CONDENSED, fontSize: 13, lineHeight: LABEL_LINE },
+  tally: { flex: 1, alignItems: 'center' },
   count: { color: COLOURS.chalk, fontFamily: CONDENSED, fontWeight: '800', includeFontPadding: false, letterSpacing: -1 },
   countLit: { color: COLOURS.rep },
-  tallyWhat: { marginTop: 2, color: COLOURS.steel, fontSize: 13, lineHeight: FAULT_WHAT_LINE },
+  tallyWhat: { marginTop: TO_LABEL, color: COLOURS.steel, fontSize: 13, lineHeight: LABEL_LINE },
   targets: { gap: 6, minWidth: SIDE },
   targetRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pill: { flex: 1, minHeight: TAP, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: COLOURS.rule, borderRadius: 999 },

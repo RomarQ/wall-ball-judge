@@ -24,6 +24,7 @@ const board = (change: Partial<BoardState> = {}): BoardState => ({
   elapsedMs: 70_000,
   running: true,
   required: 'lower',
+  squatOnly: false,
   flash: { valid: false, reason: 'target', ballSeen: true, maxDepth: -12.3 },
   ...change,
 });
@@ -87,6 +88,8 @@ const LAYOUTS: [BoardState, number[]][] = [
   ],
   // A set whose first hit has not picked the division yet.
   [board({ seq: 12, required: null }), [1, 12, 2, 2, 2, 1, 3, 0, 1, 0, 112, 17, 1, 0, 105, 2, 133, 255]],
+  // A board that judges the squat alone. A display of an earlier version ignores the bit and draws the division.
+  [board({ seq: 13, squatOnly: true }), [1, 13, 2, 2, 2, 1, 3, 0, 1, 0, 112, 17, 1, 0, 173, 2, 133, 255]],
 ];
 
 it('lays the board out as the contract table gives it', () => {

@@ -87,8 +87,8 @@ export function DisplayScreen({ onLeave }: { onLeave: () => void }): React.JSX.E
     resetTimer.current = setTimeout(() => setReset('idle'), next === 'armed' ? RESET_ARMED_MS : NOTHING_TO_RESET_MS);
   };
 
-  const fault = (part: 'targetFault' | 'moveFault', n: number, what: string, icon: React.ReactNode) => (
-    <View style={[styles.fault, lit(part) && styles.faultLit]}>
+  const fault = (part: 'targetFault' | 'moveFault', n: number, what: string, icon: React.ReactNode, disabled = false) => (
+    <View style={[styles.fault, lit(part) && styles.faultLit, disabled && styles.disabled]}>
       {icon}
       <View>
         <Text style={styles.faultN}>{n}</Text>
@@ -102,9 +102,15 @@ export function DisplayScreen({ onLeave }: { onLeave: () => void }): React.JSX.E
     const on = which === mirror.required;
     return (
       <Pressable
-        style={({ pressed }) => [styles.division, controls && styles.divisionTap, on && controls && styles.divisionOn, pressed && styles.pressed]}
+        style={({ pressed }) => [
+          styles.division,
+          controls && styles.divisionTap,
+          on && controls && styles.divisionOn,
+          pressed && styles.pressed,
+          mirror.squatOnly && styles.disabled,
+        ]}
         onPress={() => mirror.ask({ kind: 'required', target: which })}
-        disabled={!controls || on}
+        disabled={!controls || on || mirror.squatOnly}
         accessibilityRole="button"
         accessibilityLabel={label}
       >
@@ -145,14 +151,8 @@ export function DisplayScreen({ onLeave }: { onLeave: () => void }): React.JSX.E
       </View>
 
       <View style={styles.row}>
-        {mirror.full ? (
-          <>
-            {fault('targetFault', tally.targetFaults, t('board.target'), <TargetFault size={36} />)}
-            {fault('moveFault', tally.moveFaults, t('board.squat'), <SquatFault size={36} />)}
-          </>
-        ) : (
-          fault('moveFault', tally.moveFaults, t('board.noReps'), <SquatFault size={36} />)
-        )}
+        {mirror.full ? fault('targetFault', tally.targetFaults, t('board.target'), <TargetFault size={36} />, mirror.squatOnly) : null}
+        {fault('moveFault', tally.moveFaults, mirror.full ? t('board.squat') : t('board.noReps'), <SquatFault size={36} />)}
       </View>
 
       {mirror.full ? (
@@ -208,6 +208,7 @@ const styles = StyleSheet.create({
   divisionTap: { borderColor: COLOURS.rule },
   divisionOn: { borderColor: COLOURS.chalk },
   pressed: { opacity: 0.6 },
+  disabled: { opacity: 0.4 },
   reset: { alignSelf: 'center', minHeight: TAP, minWidth: 10 * REM, marginTop: REM, paddingHorizontal: REM, alignItems: 'center', justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: COLOURS.rule },
   resetArmed: { backgroundColor: COLOURS.norep, borderColor: COLOURS.norep },
   resetText: { color: COLOURS.chalk, fontSize: 17, fontWeight: '600' },

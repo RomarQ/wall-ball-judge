@@ -35,7 +35,8 @@ const en = {
     'Two stations, seen from behind. On the left a man throws to the upper target, and on the right a woman throws to the lower target. A rep counts when the hips go below the knees and the ball then hits the athlete’s target. A squat above parallel, or a man’s throw that reaches only the lower target, is a no-rep.',
   'home.ruleDepth': 'Hips below the knees',
   'home.ruleTarget': 'Ball on the athlete’s target',
-  'home.demoCaption': 'Men throw to the upper target. Women throw to the lower target.',
+  'home.demoCaption':
+    'Men throw to the upper target. Women throw to the lower target. The board judges rule 2 when you turn on “Check the ball on the target”.',
   'home.recording': 'Replay a video',
   'home.live': 'Start',
   'home.settings': 'Settings',
@@ -61,7 +62,8 @@ const en = {
   'home.planBehind': 'behind',
   'home.planClose': 'too close',
   'home.noteSide': 'Stand it at the athlete’s side or behind them, at hip height.',
-  'home.notePicture': 'The picture must show the hips, the knees and the target.',
+  'home.notePicture':
+    'The picture must show the hips and the knees, and the target when the board checks the ball.',
   'home.noteClose': 'Do not put it near the wall or under the target.',
   'home.faq': 'FAQ',
   'home.faqWhat': 'What does the app do?',
@@ -333,7 +335,8 @@ const ptPT: Texts = {
     'Duas estações, vistas de trás. À esquerda, um homem lança para o alvo superior; à direita, uma mulher lança para o alvo inferior. Uma repetição conta quando a anca desce abaixo dos joelhos e depois a bola acerta no alvo do atleta. Um agachamento acima da paralela, ou um lançamento de um homem que só chega ao alvo inferior, é um no rep.',
   'home.ruleDepth': 'Anca abaixo dos joelhos',
   'home.ruleTarget': 'Bola no alvo do atleta',
-  'home.demoCaption': 'Os homens lançam para o alvo superior. As mulheres lançam para o alvo inferior.',
+  'home.demoCaption':
+    'Os homens lançam para o alvo superior. As mulheres lançam para o alvo inferior. O painel avalia a regra 2 quando ligas «Verificar a bola no alvo».',
   'home.recording': 'Rever um vídeo',
   'home.live': 'Começar',
   'home.settings': 'Definições',
@@ -359,7 +362,8 @@ const ptPT: Texts = {
   'home.planBehind': 'atrás',
   'home.planClose': 'demasiado perto',
   'home.noteSide': 'Coloca-o ao lado ou atrás do atleta, à altura da anca.',
-  'home.notePicture': 'A imagem tem de mostrar a anca, os joelhos e o alvo.',
+  'home.notePicture':
+    'A imagem tem de mostrar a anca e os joelhos, e o alvo quando o painel verifica a bola.',
   'home.noteClose': 'Não o coloques perto da parede nem por baixo do alvo.',
   'home.faq': 'Perguntas frequentes',
   'home.faqWhat': 'Qual é o propósito da app?',

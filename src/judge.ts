@@ -15,7 +15,7 @@ import { $, setText } from './dom';
 import { decimal, onLanguage, t } from './i18n';
 import { downloadUrl, videoName } from './record';
 import { Session, frameLine, type FrameTick } from './session';
-import { recordVideo, setBallCheckOn } from './settings';
+import { ballCheckOn, recordVideo, setBallCheckOn } from './settings';
 import { bindTargetDrag, pointOnFrame } from './target-drag';
 import { saveLastSet, SetTrace } from './trace';
 import { Tally, TALLY_KEY, type TallyChange } from './tally';
@@ -194,11 +194,19 @@ function onHit(which: string): void {
 }
 
 function renderDivision(): void {
+  // With no set running, the board shows the check the next start takes from the settings.
+  const squatOnly = !(session.running ? session.ballCheck : ballCheckOn());
+  $<HTMLButtonElement>('fault-target').disabled = squatOnly;
   const required = session.target.required;
   for (const button of document.querySelectorAll<HTMLButtonElement>('button.pill')) {
     button.classList.toggle('on', button.dataset.target === required);
+    button.disabled = squatOnly;
   }
-  for (const which of TARGETS) $(`target-${which}`).classList.toggle('required', which === required);
+  for (const which of TARGETS) {
+    const plate = $<HTMLButtonElement>(`target-${which}`);
+    plate.classList.toggle('required', which === required);
+    plate.disabled = squatOnly;
+  }
 }
 
 /** The camera view: the tap-to-start prompt while off, the buttons under the picture while on. */
@@ -243,7 +251,7 @@ function chipOf(delegate: string | undefined): string {
 function showChips(): void {
   const models: ['ball' | 'finder' | 'pose', string | undefined][] = [
     ['ball', session.ballCheck ? session.detector?.delegate : undefined],
-    ['finder', session.finder?.detector?.delegate],
+    ['finder', session.ballCheck ? session.finder?.detector?.delegate : undefined],
     ['pose', session.pose?.delegate],
   ];
   const text = models
@@ -272,6 +280,12 @@ function notice(text: string, banner: string, tone: 'ok' | 'warn' | 'plain' = 'p
   noticeUntil = Date.now() + holdMs;
   $('cam-status').textContent = text;
   session.showNotice(banner, holdMs, tone);
+}
+
+/** Takes the notice down at once: the next frame writes the status line. */
+function clearNotice(): void {
+  noticeUntil = 0;
+  session.notice = null;
 }
 
 /** Looks for the plate; places it, or leaves numbered boxes for a tap. */
@@ -318,6 +332,8 @@ async function findTarget(): Promise<void> {
 /** Turns the ball check on or off from the board, for this set-up and the sets after it, and finds the target it needs. */
 async function turnBallCheck(on: boolean): Promise<void> {
   setBallCheckOn(on);
+  // What the search said was about the target that goes with the check.
+  if (!on) clearNotice();
   const ballSwitch = $<HTMLInputElement>('board-ball-check');
   const go = $<HTMLButtonElement>('go');
   // Locked while the ball detector loads: a set started now would judge without the check it asked for.
@@ -327,6 +343,7 @@ async function turnBallCheck(on: boolean): Promise<void> {
   } finally {
     ballSwitch.disabled = go.disabled = false;
   }
+  renderDivision();
   // A stop during the load has already put the view back to its prompt.
   if (!session.running) return;
   showCamera(true);
@@ -424,6 +441,11 @@ export function startCamera(): Promise<void> {
 export function playFile(file: File): Promise<void> {
   starting = start(() => session.loadFile(file), 'file');
   return starting;
+}
+
+/** Shows the board as it now stands: the settings may have turned the ball check on or off. */
+export function boardShown(): void {
+  renderDivision();
 }
 
 /** Stops the camera or the recording, once any start under way has finished. */

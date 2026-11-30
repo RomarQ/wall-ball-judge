@@ -27,11 +27,15 @@ import { callOnDisplay, repNoRep, repValid, tallySounds } from './sound';
 /** The judge's link to a display: none, connecting, connected, or dropped and connecting again. */
 export type LinkState = 'none' | 'linking' | 'linked' | 'lost';
 
-/** What the board sends from: a tally, the division it judges, and how a display's command switches that division. */
+/**
+ * What the board sends from: a tally, the division it judges, how a display's command switches that division, and
+ * whether the board judges the squat alone.
+ */
 export interface Source {
   tally: Tally;
   required: () => Target | null;
   setRequired: (which: Target) => void;
+  squatOnly: () => boolean;
 }
 
 /**
@@ -150,7 +154,7 @@ export class DisplaySender extends Changes {
   }
 
   #send(): void {
-    const { tally, required } = this.#source;
+    const { tally, required, squatOnly } = this.#source;
     if (this.state === 'none') return;
     const board: BoardState = {
       seq: this.#seq,
@@ -162,6 +166,7 @@ export class DisplaySender extends Changes {
       elapsedMs: tally.clock.elapsedMs(Date.now()),
       running: tally.clock.running,
       required: required(),
+      squatOnly: squatOnly(),
       flash: this.#last.banner,
     };
     const score = new Uint8Array(encodeScore({ count: tally.count, noRep: tally.targetFaults + tally.moveFaults }));
@@ -179,6 +184,8 @@ const BANNER_MS = 2500;
 export class DisplayMirror extends Changes {
   readonly tally = new Tally(tallySounds);
   required: Target | null = 'upper';
+  /** Whether the judge's board judges the squat alone, so its target no-reps and its division count for nothing. */
+  squatOnly = false;
   flash: Flash | null = null;
   /** Whether the judge sends `board`. A judge that sends `score` alone has one count of no-reps, in `moveFaults`. */
   full = false;
@@ -246,6 +253,7 @@ export class DisplayMirror extends Changes {
     tally.moveFaults = moveFaults;
     if (!board) return;
     this.required = board.required;
+    this.squatOnly = board.squatOnly;
     const { clock } = tally;
     if (board.elapsedMs === 0 && !board.running) {
       clock.reset();

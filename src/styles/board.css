@@ -274,7 +274,26 @@
 .tally .what {
   margin-top: 0.125rem;
   font-size: 0.8125rem;
+  line-height: 0.9375rem;
   color: var(--steel);
+}
+
+/* Each number trimmed to its cap height and baseline, the same gap above its label: the count stands on the squat number's baseline. */
+@supports (text-box: trim-both cap alphabetic) {
+  .board {
+    --to-label: 0.4375rem;
+  }
+  .fault {
+    align-content: center;
+    row-gap: var(--to-label);
+  }
+  .fault .n,
+  .count {
+    text-box: trim-both cap alphabetic;
+  }
+  .tally .what {
+    margin-top: var(--to-label);
+  }
 }
 
 /* The division: which mark this athlete must reach, and each plate as a button for a hit seen by hand. */
@@ -347,6 +366,12 @@
   100% {
     fill: transparent;
   }
+}
+/* A board that judges the squat alone: the target no-reps and the division stay in view, faded. */
+.fault:disabled,
+.targets button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* The set's clock, and the reset that clears it with the count. */
