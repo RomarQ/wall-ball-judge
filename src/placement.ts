@@ -229,25 +229,25 @@ export interface Span {
  */
 const REACH_TORSOS = 1;
 
-/** Whether `person` stands in the lane of the target at `targetX`: within `laneTorsos` of their torso lengths sideways. */
-export function inLane(person: Athlete, targetX: number, cfg: FinderOptions = DEFAULTS): boolean {
-  return Math.abs(person.x - targetX) <= cfg.laneTorsos * person.torso;
+/** Whether `person` stands in the lane centred at `laneX`: within `laneTorsos` of their torso lengths sideways. */
+export function inLane(person: Athlete, laneX: number, cfg: FinderOptions = DEFAULTS): boolean {
+  return Math.abs(person.x - laneX) <= cfg.laneTorsos * person.torso;
 }
 
 /**
  * The span of the frame the judging pose may follow someone in, after it followed `person`. Someone outside the lane
- * of the target at `targetX`, as `laneTorsos` measures it, is not the athlete: the span then stops short of them on
- * their side. A person in the lane, or no one, leaves `view` as it is.
+ * centred at `laneX`, as `laneTorsos` measures it, is not the athlete: the span then stops short of them on their
+ * side. A person in the lane, or no one, leaves `view` as it is.
  */
 export function narrowView(
   view: Span,
-  targetX: number,
+  laneX: number,
   person: Athlete | null,
   cfg: FinderOptions = DEFAULTS,
 ): Span {
-  if (!person || inLane(person, targetX, cfg)) return view;
+  if (!person || inLane(person, laneX, cfg)) return view;
   const reach = REACH_TORSOS * person.torso;
-  return person.x < targetX
+  return person.x < laneX
     ? { x0: Math.max(view.x0, person.x + reach), x1: view.x1 }
     : { x0: view.x0, x1: Math.min(view.x1, person.x - reach) };
 }

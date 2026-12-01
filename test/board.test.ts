@@ -9,7 +9,7 @@ import { expect, it } from 'vitest';
 import { Board } from '../src/board';
 import { DEFAULTS, type DepthOptions } from '../src/depth';
 import { landmarksFrom } from '../src/judge-log';
-import { DEFAULTS as FINDER } from '../src/placement';
+import { athleteFrom, DEFAULTS as FINDER } from '../src/placement';
 import type { Box, Landmark } from '../src/types';
 import { readLog, replay } from './judge-replay';
 
@@ -218,21 +218,24 @@ function laneBoard() {
   const board = new Board({ depth: DEFAULTS, ball: { bite: 0.5 }, onVerdict: () => 0 });
   [board.width, board.height] = [w, h];
   board.placeBoxes([{ x: 870, y: 0, w: 60, h: 60 }]);
-  const step = (tMs: number, landmarks: Landmark[] | null) =>
-    board.step({ tMs, width: w, height: h, landmarks, armed: true, ballCheck: false, windowSide: null });
-  /** A person facing the camera at `x`, their torso `torso` long and their shoulders 0.4 of it wide. */
-  const person = (x: number, torso: number): Landmark[] =>
-    Array.from({ length: 33 }, (_, i) => {
-      const at: Record<number, [number, number]> = {
-        11: [x - 0.2 * torso, 300],
-        12: [x + 0.2 * torso, 300],
-        23: [x - 0.15 * torso, 300 + torso],
-        24: [x + 0.15 * torso, 300 + torso],
-      };
-      const [px, py] = at[i] ?? [x, 300];
-      return { x: px / w, y: py / h, z: 0, visibility: 1 };
-    });
+  const step = (tMs: number, landmarks: Landmark[] | null, armed = true) =>
+    board.step({ tMs, width: w, height: h, landmarks, armed, ballCheck: false, windowSide: null });
+  const person = (x: number, torso: number) => personAt(x, torso, w, h);
   return { board, step, person, w };
+}
+
+/** A person facing the camera at `x` of a `w` by `h` picture, their torso `torso` long, their shoulders 0.4 of it wide. */
+function personAt(x: number, torso: number, w: number, h: number): Landmark[] {
+  return Array.from({ length: 33 }, (_, i) => {
+    const at: Record<number, [number, number]> = {
+      11: [x - 0.2 * torso, 300],
+      12: [x + 0.2 * torso, 300],
+      23: [x - 0.15 * torso, 300 + torso],
+      24: [x + 0.15 * torso, 300 + torso],
+    };
+    const [px, py] = at[i] ?? [x, 300];
+    return { x: px / w, y: py / h, z: 0, visibility: 1 };
+  });
 }
 
 it("keeps the pose's view narrowed once it shows the athlete, through a rest, and opens it when the target moves", () => {
@@ -267,6 +270,55 @@ it('takes back a narrowing that shows no one for a second, to the last view that
   expect(board.poseView).toEqual({ x0: 530, x1: 1020 });
   for (let tMs = 100; tMs <= 1100; tMs += 100) step(tMs, null);
   expect(board.poseView).toEqual({ x0: 530, x1: w });
+});
+
+it('holds the pose to the lane of the athlete the set starts with, while no target is placed', () => {
+  // val-gym-6 with no target: at 2.7 s the athlete bent for the ball, and the pose took the coach for the set. In
+  // gym-raw-14 the athlete walks from the phone to the station as the set starts. During the set-up, the person in
+  // the picture can be the one who handles the phone.
+  const { board, step, person, w } = laneBoard();
+  board.clearTarget();
+  step(0, person(100, 270), false);
+  step(33, person(900, 180));
+  for (let x = 880, tMs = 66; x >= 600; x -= 20, tMs += 33) step(tMs, person(x, 180));
+  expect(board.poseView).toBeNull();
+  step(2000, person(100, 270));
+  expect(board.poseView).toEqual({ x0: 370, x1: w });
+});
+
+it("holds the athlete's lane still from the bottom of their first squat", () => {
+  // A lane that went on following whoever the pose followed would follow someone who walks past the athlete.
+  const log = readLog('test/data/judge-excerpt.json.gz');
+  const board = new Board({
+    depth: (log.config as { depth: DepthOptions }).depth,
+    ball: { bite: 0.1 },
+    onVerdict: () => 0,
+  });
+  const frames = log.frames.map((f) => ({
+    tMs: f.tMs,
+    width: f.w,
+    height: f.h,
+    landmarks: landmarksFrom(f.landmarks && f.landmarks.map((v) => Math.fround(v))),
+    armed: f.armed,
+    ballCheck: false,
+    windowSide: null,
+  }));
+  const bottom = frames.findIndex((frame) => {
+    board.step(frame);
+    return board.judge.counter.state === 'BOTTOM';
+  });
+  const { tMs, width, height, landmarks } = frames[bottom];
+  const athlete = athleteFrom(landmarks, width, height, 0)!;
+  const away = athlete.x < width / 2 ? 1 : -1;
+  for (let i = 1; i <= 60; i += 1) {
+    const x = athlete.x + away * 10 * i;
+    board.step({
+      ...frames[bottom],
+      tMs: tMs + 33 * i,
+      landmarks: personAt(x, athlete.torso, width, height),
+    });
+  }
+  expect(board.poseView).not.toBeNull();
 });
 
 it('opens the narrowed view for good once it shows no one for a second', () => {

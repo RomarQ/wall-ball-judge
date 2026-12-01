@@ -96,9 +96,10 @@ export class Board {
   stations: number[][] = [];
   /**
    * The span of the picture the judging pose may follow someone in, in pixels, or null for all of it. It narrows past
-   * each person the pose follows outside the target's lane, and opens again when the target or the set changes. A
-   * narrowing that shows no one for `VIEW_EMPTY_MS` goes back to the last view that showed someone in the lane, or
-   * opens the picture for good without one, as when a target on another station puts the athlete outside its lane.
+   * each person the pose follows outside the athlete's lane, and opens again when the target or the set changes. The
+   * lane is the target's, or with no target placed, the one at `#athleteX`. A narrowing that shows no one for
+   * `VIEW_EMPTY_MS` goes back to the last view that showed someone in the lane, or opens the picture for good without
+   * one, as when a target on another station puts the athlete outside its lane.
    */
   poseView: Span | null = null;
   flash: Flash | null = null;
@@ -121,10 +122,17 @@ export class Board {
   #bySearch = false;
   /** When the narrowed view last started to show no one, or null while it shows someone. */
   #viewEmptySince: number | null = null;
-  /** The last narrowed view that showed someone in the target's lane, which an athlete resting out of sight keeps. */
+  /** The last narrowed view that showed someone in the athlete's lane, which an athlete resting out of sight keeps. */
   #keptView: Span | null = null;
-  /** The largest torso of a person seen in the target's lane, in pixels: the athlete's, or 0 before one is seen. */
+  /** The largest torso of a person seen in the athlete's lane, in pixels: the athlete's, or 0 before one is seen. */
   #athleteTorso = 0;
+  /**
+   * With no target placed, the centre of the athlete's lane in pixels, or null before the set found someone: where the
+   * pose found someone when the set started, moved with them until `#settled`.
+   */
+  #athleteX: number | null = null;
+  /** Whether the athlete reached the bottom of a squat, so stands at their station and `#athleteX` holds still. */
+  #settled = false;
   /** Whether the view has hidden the athlete, so it stays open until the target or the set changes. */
   #viewOpened = false;
 
@@ -279,11 +287,14 @@ export class Board {
     this.#lastMs = frame.tMs;
     const judged = this.judge.frame({ ...frame, x: this.targetX, plates: this.plates });
     this.landmarks = judged.retrack ? null : frame.landmarks;
-    if (this.targetX !== null) this.#narrowView(frame, this.targetX);
+    const lane = this.#laneX(frame);
+    if (lane !== null) this.#narrowView(frame, lane);
     this.depth = judged.depth;
     // At the bottom of a squat the athlete stands at their station, and the throw that opens next needs its target.
-    if (this.#atSquat && this.judge.counter.state === 'BOTTOM')
-      this.#pickAt({ ...frame, landmarks: this.landmarks });
+    if (this.judge.counter.state === 'BOTTOM') {
+      this.#settled = true;
+      if (this.#atSquat) this.#pickAt({ ...frame, landmarks: this.landmarks });
+    }
     if (judged.verdict) this.#counted(judged.verdict, frame.tMs);
     if (this.flash && frame.tMs > this.flash.until) this.flash = null;
     if (this.ball && frame.tMs > this.ball.until) this.ball = null;
@@ -361,11 +372,23 @@ export class Board {
     this.#viewEmptySince = null;
     this.#keptView = null;
     this.#athleteTorso = 0;
+    this.#athleteX = null;
+    this.#settled = false;
     this.#viewOpened = forGood;
   }
 
-  /** Narrows `poseView` past the person the pose followed in `frame`, when they stand outside the target's lane. */
-  #narrowView({ tMs, landmarks, width, height }: BoardFrame, targetX: number): void {
+  /** The centre of the athlete's lane across `frame`, in pixels: the target's, or `#athleteX` with none placed. */
+  #laneX(frame: BoardFrame): number | null {
+    if (this.targetX !== null) return this.targetX * frame.width;
+    // A set-up frame can show whoever handles the phone.
+    if (frame.armed)
+      this.#athleteX ??=
+        athleteFrom(frame.landmarks, frame.width, frame.height, this.#visibilityMin)?.x ?? null;
+    return this.#athleteX;
+  }
+
+  /** Narrows `poseView` past the person the pose followed in `frame`, when they stand outside the lane at `laneX`. */
+  #narrowView({ tMs, landmarks, width, height }: BoardFrame, laneX: number): void {
     if (this.#viewOpened) return;
     if (this.poseView && !landmarks) {
       if (this.poseView === this.#keptView) return;
@@ -382,14 +405,15 @@ export class Board {
     if (!seen) return;
     // Bent over, crouched or turned, the athlete looks smaller than they are, and that size put them outside the lane.
     const person = { x: seen.x, torso: Math.max(seen.torso, this.#athleteTorso) };
-    const x = targetX * width;
-    if (inLane(person, x, this.#finder)) {
+    if (inLane(person, laneX, this.#finder)) {
       this.#athleteTorso = Math.max(this.#athleteTorso, seen.torso);
       if (this.poseView) this.#keptView = this.poseView;
+      // Until their first squat, an athlete who set the phone up can still be walking to their station.
+      if (this.targetX === null && !this.#settled) this.#athleteX = seen.x;
       return;
     }
     const shown = this.poseView ?? { x0: 0, x1: width };
-    const view = narrowView(shown, x, person, this.#finder);
+    const view = narrowView(shown, laneX, person, this.#finder);
     if (view.x0 !== shown.x0 || view.x1 !== shown.x1) this.poseView = view;
   }
 
