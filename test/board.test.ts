@@ -286,6 +286,17 @@ it('holds the pose to the lane of the athlete the set starts with, while no targ
   expect(board.poseView).toEqual({ x0: 370, x1: w });
 });
 
+it('takes no lane from a person the pose finds in a single frame', () => {
+  // q0kJFiPkQAA at 10.4 s: as the phone was moved, the pose found a person in one frame where no one stood, and the
+  // lane it set hid the athlete's station for the set.
+  const { board, step, person } = laneBoard();
+  board.clearTarget();
+  step(0, person(100, 180));
+  for (let tMs = 33; tMs < 500; tMs += 33) step(tMs, null);
+  for (let tMs = 500; tMs < 1000; tMs += 33) step(tMs, person(900, 180));
+  expect(board.poseView).toBeNull();
+});
+
 it("holds the athlete's lane still from the bottom of their first squat", () => {
   // A lane that went on following whoever the pose followed would follow someone who walks past the athlete.
   const log = readLog('test/data/judge-excerpt.json.gz');

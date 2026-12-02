@@ -287,7 +287,7 @@ export class Board {
     this.#lastMs = frame.tMs;
     const judged = this.judge.frame({ ...frame, x: this.targetX, plates: this.plates });
     this.landmarks = judged.retrack ? null : frame.landmarks;
-    const lane = this.#laneX(frame);
+    const lane = this.#laneX(frame, judged.present);
     if (lane !== null) this.#narrowView(frame, lane);
     this.depth = judged.depth;
     // At the bottom of a squat the athlete stands at their station, and the throw that opens next needs its target.
@@ -378,10 +378,10 @@ export class Board {
   }
 
   /** The centre of the athlete's lane across `frame`, in pixels: the target's, or `#athleteX` with none placed. */
-  #laneX(frame: BoardFrame): number | null {
+  #laneX(frame: BoardFrame, present: boolean): number | null {
     if (this.targetX !== null) return this.targetX * frame.width;
-    // A set-up frame can show whoever handles the phone.
-    if (frame.armed)
+    // A set-up frame can show whoever handles the phone, and a single frame a phantom.
+    if (frame.armed && present)
       this.#athleteX ??=
         athleteFrom(frame.landmarks, frame.width, frame.height, this.#visibilityMin)?.x ?? null;
     return this.#athleteX;
