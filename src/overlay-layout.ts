@@ -9,7 +9,7 @@
  */
 import { TARGETS, type Target } from './ball';
 import type { BallView, Flash } from './board';
-import { LM, type Depth } from './depth';
+import { DEFAULTS as DEPTH, LM, type Depth } from './depth';
 import { flashText } from './flash';
 import { decimal, t } from './i18n';
 import { removeSpot } from './placement';
@@ -182,12 +182,20 @@ export function layoutOverlay(frame: OverlayFrame): OverlayLayout {
   const box = (b: Rect): Rect => ({ x: mirror ? w - (b.x + b.w) : b.x, y: b.y, w: b.w, h: b.h });
   const point = (p: Landmark): Point => ({ x: across(p.x), y: p.y * h });
 
+  // The judge reads no point under `visibilityMin`: there the model guesses a hidden leg, often far from where it is.
+  const seen = (i: number) => {
+    const p = landmarks?.[i];
+    return p && (p.visibility ?? 1) >= DEPTH.visibilityMin ? point(p) : null;
+  };
   const bones: [Point, Point][] = [];
   const joints: Point[] = [];
-  if (landmarks) {
-    for (const [a, b] of LEG_BONES)
-      if (landmarks[a] && landmarks[b]) bones.push([point(landmarks[a]), point(landmarks[b])]);
-    for (const i of JOINTS) if (landmarks[i]) joints.push(point(landmarks[i]));
+  for (const [a, b] of LEG_BONES) {
+    const [from, to] = [seen(a), seen(b)];
+    if (from && to) bones.push([from, to]);
+  }
+  for (const i of JOINTS) {
+    const joint = seen(i);
+    if (joint) joints.push(joint);
   }
 
   let depthBar: DepthBar | null = null;

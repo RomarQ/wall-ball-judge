@@ -68,6 +68,18 @@ it('reflects every mark of a mirrored picture across its width, boxes by their f
   expect(mirrored.marks.joints[0].x).toBeCloseTo(W - plain.marks.joints[0].x);
 });
 
+it('draws no leg point the model marks hidden, as the judge reads none', () => {
+  // val-gym-2, filmed from the side: the model put the far knee, hidden behind the near leg, on the athlete's shirt.
+  const at = (x: number, y: number, visibility = 1): Landmark => ({ x, y, z: 0, visibility });
+  const landmarks = Array.from({ length: 33 }, () => at(0.5, 0.5));
+  landmarks[25] = at(0.4, 0.3, 0.3);
+  landmarks[26] = at(0.6, 0.6);
+  const { bones, joints } = layoutOverlay(frame({ landmarks }));
+  const drawn = [...joints, ...bones.flat()];
+  expect(drawn).not.toContainEqual({ x: 0.4 * W, y: 0.3 * H });
+  expect(drawn).toContainEqual({ x: 0.6 * W, y: 0.6 * H });
+});
+
 it("shows a plate's remove button and resize handle only while the target is editable, beside the plate as shown", () => {
   // The grab rule finds the button beside the plate as the picture shows it, so a mirrored picture must draw it there,
   // and a set under way must offer no button for a stray tap to remove its target with.
